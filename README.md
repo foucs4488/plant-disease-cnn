@@ -2,6 +2,28 @@
 
 用 PyTorch 将豆类叶片分为角斑病、豆锈病和健康三类。当前为课程起始框架，已提供 SimpleCNN 和 ImprovedCNN。训练、测试和绘图接口尚待实现，直接运行 main.py 会触发 NotImplementedError。
 
+## 开工前先确认成员和分支
+
+**`main` 是主干。五位成员都在自己的分支开发，包括负责集成的成员 5。** 先告诉 AI 你是几号成员，再让它读取 [AGENTS.md](AGENTS.md)。只说“帮我完成实验”时，AI 应先询问成员编号，不能凭当前分支猜身份。
+
+| 成员 | 唯一开发分支 | 负责文件 | 对这位成员的 AI 的要求 |
+| --- | --- | --- | --- |
+| 1 · 数据 | [`feature/data`](https://github.com/foucs4488/plant-disease-cnn/tree/feature/data) | `data.py`、`transforms.py` | 核对样本数和类别映射，只增强训练集。保留官方划分，不改原图。 |
+| 2 · 模型 | [`feature/model`](https://github.com/foucs4488/plant-disease-cnn/tree/feature/model) | `models/*.py` | 验证两种网络的输出形状与参数量。保留基线，不擅自改训练配置。 |
+| 3 · 训练 | [`feature/train`](https://github.com/foucs4488/plant-disease-cnn/tree/feature/train) | `config.py`、`train.py` | 分开保存三组训练记录，只用验证集选模型，不能用测试集调参。 |
+| 4 · 评估 | [`feature/test`](https://github.com/foucs4488/plant-disease-cnn/tree/feature/test) | `test.py`、`visualize.py` | 核对 128 条预测与原图的对应关系。报告真实指标，不修改训练逻辑。 |
+| 5 · 集成 | [`feature/integration`](https://github.com/foucs4488/plant-disease-cnn/tree/feature/integration) | `main.py`、`experiments.py`、`README.md` 和指定的报告源文件 | 串联接口、复现结果并汇总报告。遇到模块问题交给负责人，不代改、不直接推主干。 |
+
+### 复制给自己的 AI
+
+把下面的成员编号和任务换成自己的。首次下载或切换分支请看[分支操作指南](#五人分支与拉取推送指南)。
+
+> 我是成员【填写 1–5】，本次任务是【填写具体任务】。先读仓库根目录的 AGENTS.md 和 README.md，报告当前分支、应在分支、计划修改的文件和验收方法。若分支不符、已有改动来源不明或需要改别人的文件，先停下并告诉我。只完成本次任务，未经我要求不要提交或推送。
+
+例如，成员 3 的 AI 发现当前是 `feature/test` 时，应提示“当前是成员 4 的评估分支，成员 3 应使用 `feature/train`”，然后停止写入。不要把评估分支上的代码推到训练分支。
+
+这些约定不会改变 GitHub 写权限。若工具不会自动读取 `AGENTS.md`，请把该文件作为上下文提供给它。
+
 ## 实验安排
 
 | 组别 | 网络 | 训练时增强 | 重点 |
@@ -95,7 +117,7 @@ cd plant-disease-cnn
 
 ### 按成员选择命令
 
-只用自己编号下的两段命令。第一段在每次开工前执行，首次切换时 Git 会自动跟踪对应的远端分支。若已有未提交的改动，先用 `git status` 确认归属并保存，再切换分支。
+以下命令供组员本人操作。只用自己编号下的两段命令。每条命令逐行执行，分支不符或命令报错时立即停止。第一段在每次开工前执行，首次切换时 Git 会自动跟踪对应的远端分支。若已有未提交的改动，先用 `git status` 确认归属并保存，再切换分支。
 
 第二段在修改和自测后执行。推送前检查 `git branch --show-current` 输出与标题一致，检查 `git diff --cached --stat` 只列出本次要提交的文件，再执行提交和推送。提交说明请按实际改动填写。
 
@@ -133,7 +155,7 @@ git pull --ff-only origin feature/model
 提交并推送
 
 ```bash
-git add -- models/
+git add -- models/*.py
 git diff --cached --stat
 git commit -m "完善模型构建与结构验证"
 git push origin feature/model
