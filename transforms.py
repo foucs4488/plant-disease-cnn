@@ -1,34 +1,48 @@
-"""【文档参考代码】Task 1和Task 2的预处理。仅整理变量名供模块调用。"""
+"""Beans 图像预处理。A 组和评估使用固定变换，B、C 组只在训练时增强。"""
 from torchvision import transforms
 
-train_tf = transforms.Compose([
-    transforms.Resize((128, 128)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225])
-])
 
-train_tf_aug = transforms.Compose([
-    transforms.Resize((144, 144)),
-    transforms.RandomResizedCrop(128, scale=(0.8, 1.0)),
-    transforms.RandomHorizontalFlip(p=0.5),
-    transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225])
-])
+def _pipeline(size, augment):
+    """先处理 RGB 图像，再转为 [0, 1] 张量并按 ImageNet 均值和标准差归一化。"""
+    if augment:
+        # 默认先缩放至 144×144，再随机裁出原面积的 80%–100%。
+        enlarged = round(size * 144 / 128)
+        steps = [
+            transforms.Resize((enlarged, enlarged)),
+            transforms.RandomResizedCrop(size, scale=(0.8, 1.0)),
+            transforms.RandomHorizontalFlip(p=0.5),
+            transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2),
+        ]
+    else:
+        steps = [transforms.Resize((size, size))]
 
-val_tf = transforms.Compose([
-    transforms.Resize((128, 128)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485, 0.456, 0.406],
-                         std=[0.229, 0.224, 0.225])
-])
+    return transforms.Compose([
+        *steps,
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406],
+                             std=[0.229, 0.224, 0.225]),
+    ])
+
+
+# 保留课程示例使用的默认变换。
+train_tf = _pipeline(128, False)
+train_tf_aug = _pipeline(128, True)
+val_tf = _pipeline(128, False)
+
 
 def build_transforms(config):
-    """根据 augmentation 选择训练变换，返回 (train_transform, eval_transform)。
-    验证和测试共用确定性变换。使用自拟策略时再调用 build_custom_transforms。"""
-    raise NotImplementedError("TODO build_transforms")
+    """返回训练变换和验证、测试共用的确定性变换。"""
+    size = config.image_size
+    if not isinstance(size, int) or size <= 0:
+        raise ValueError("image_size 必须为正整数")
+    eval_transform = _pipeline(size, False)
+    if not config.augmentation:
+        return eval_transform, eval_transform
+    if config.augmentation_strategy == "custom":
+        return build_custom_transforms(config), eval_transform
+    if config.augmentation_strategy not in (None, "default"):
+        raise ValueError(f"未知增强策略：{config.augmentation_strategy}")
+    return _pipeline(size, True), eval_transform
 
 
 def build_custom_transforms(config):
