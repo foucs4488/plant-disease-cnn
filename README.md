@@ -80,7 +80,142 @@ python -m pip install -r requirements.txt
 2. 成员 5 完成一轮试跑后，成员 3 正式训练，成员 4 接收选定模型及训练记录，完成测试和绘图。
 3. 成员 2 根据结果提出优化方案，成员 3、4 复测。成员 5 汇总材料并组织复现验收。
 
-按模块建分支，提交 Pull Request 合并到 main。没有写权限的成员可先 Fork。请勿提交账号信息、原始图片、模型权重或个人环境文件。
+## 五人分支与拉取推送指南
+
+先用自己的 GitHub 账号接受协作者邀请。公开仓库可以直接下载，向本仓库推送需要写权限。每人只操作自己的分支，`main` 用于合并通过验收的改动。
+
+### 第一次下载
+
+还没有本地仓库时，只执行一次以下命令。已有仓库的同学直接在项目根目录打开终端，跳过这一步。
+
+```bash
+git clone https://github.com/foucs4488/plant-disease-cnn.git
+cd plant-disease-cnn
+```
+
+### 按成员选择命令
+
+只用自己编号下的两段命令。第一段在每次开工前执行，首次切换时 Git 会自动跟踪对应的远端分支。若已有未提交的改动，先用 `git status` 确认归属并保存，再切换分支。
+
+第二段在修改和自测后执行。推送前检查 `git branch --show-current` 输出与标题一致，检查 `git diff --cached --stat` 只列出本次要提交的文件，再执行提交和推送。提交说明请按实际改动填写。
+
+#### 成员 1｜数据加载与增强 · `feature/data`
+
+拉取自己的分支
+
+```bash
+git fetch origin
+git switch feature/data
+git branch --show-current
+git pull --ff-only origin feature/data
+```
+
+提交并推送
+
+```bash
+git add -- data.py transforms.py
+git diff --cached --stat
+git commit -m "完善数据加载与增强"
+git push origin feature/data
+```
+
+#### 成员 2｜模型构建与优化 · `feature/model`
+
+拉取自己的分支
+
+```bash
+git fetch origin
+git switch feature/model
+git branch --show-current
+git pull --ff-only origin feature/model
+```
+
+提交并推送
+
+```bash
+git add -- models/
+git diff --cached --stat
+git commit -m "完善模型构建与结构验证"
+git push origin feature/model
+```
+
+#### 成员 3｜训练与验证 · `feature/train`
+
+拉取自己的分支
+
+```bash
+git fetch origin
+git switch feature/train
+git branch --show-current
+git pull --ff-only origin feature/train
+```
+
+提交并推送
+
+```bash
+git add -- config.py train.py
+git diff --cached --stat
+git commit -m "完善训练与验证流程"
+git push origin feature/train
+```
+
+#### 成员 4｜测试评估与可视化 · `feature/test`
+
+拉取自己的分支
+
+```bash
+git fetch origin
+git switch feature/test
+git branch --show-current
+git pull --ff-only origin feature/test
+```
+
+提交并推送
+
+```bash
+git add -- test.py visualize.py
+git diff --cached --stat
+git commit -m "完善测试指标与绘图"
+git push origin feature/test
+```
+
+#### 成员 5｜流程集成、复现与报告 · `feature/integration`
+
+拉取自己的分支
+
+```bash
+git fetch origin
+git switch feature/integration
+git branch --show-current
+git pull --ff-only origin feature/integration
+```
+
+提交并推送（如有独立报告，另用 `git add -- "报告文件路径"` 添加已脱敏的报告源文件）
+
+```bash
+git add -- main.py experiments.py README.md
+git diff --cached --stat
+git commit -m "更新实验入口与复现说明"
+git push origin feature/integration
+```
+
+### 同步其他成员的成果
+
+上面的 `git pull` 只同步个人分支。其他成员的代码合入 `main` 后，在自己的分支上确认工作区干净，再执行以下命令。
+
+```bash
+git branch --show-current
+git fetch origin
+git merge origin/main
+```
+
+如有冲突，先与相关成员确认要保留的内容。解决后提交并重新测试，再执行自己分支的推送命令。推送被拒绝时不要强制推送，先检查协作者权限和远端更新。
+
+### 提交验收
+
+推送不会自动合入主分支。在 GitHub 的 **Pull requests → New pull request** 中，选择 `base: main` 和 `compare: 自己的分支`，检查文件差异后点击 **Create pull request**。按上方三项验收目标附上实测结果，请组员复核后合并。
+
+请勿提交账号信息、原始图片、模型权重或个人环境文件。
 
 ## 验收与提交
 
