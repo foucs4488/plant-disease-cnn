@@ -1,6 +1,6 @@
 # 基于 CNN 的植物叶片病害识别
 
-用 PyTorch 将豆类叶片分为角斑病、豆锈病和健康三类。成员 5 已把数据、模型、训练、测试和可视化接口接通：`main.py` 可以完成端到端训练、仅用验证集选模、测试集最终评估和逐图可视化；`experiments.py` 提供 Task 3 的固定配置和对比表工具。实际运行结果与限制见[实验报告](REPORT.md)。
+用 PyTorch 将豆类叶片分为角斑病、豆锈病和健康三类。成员 5 已把数据、模型、训练、测试和可视化接口接通：`main.py` 可以完成端到端训练、仅用验证集选模、测试集最终评估和逐图可视化；`experiments.py` 提供 Task 3 的固定配置和对比表工具。实际运行结果与限制见[实验报告](REPORT.md)，报告引用的图表、预测和对比表已收录在[报告资源目录](report_assets/README.md)，克隆仓库后即可离线查看完整报告。
 
 ## 运行入口（成员 5 集成）
 
@@ -20,7 +20,7 @@ python -m venv .venv
 
 可使用 `--experiments A,B,C` 只跑指定组，`--device cpu` 明确设备，`--threads 16` 设置 CPU 线程，`--output-dir` 指定新的输出根目录；完整选项见 `python main.py --help`。默认 `--device` 为自动（有可用 CUDA 则用 GPU，否则 CPU），默认 `--threads 16`（对齐成员 3 报告的对照口径；线程数会改变 CPU 浮点归约顺序，24 线程的试跑得到过不同轨迹），默认沿用 `Config` 的 `batch_size=32, learning_rate=1e-3, seed=42, epochs=10`。正式对比时不要只对某一组改轮次、种子或数据划分。
 
-每次实验创建全新的 `outputs/<组别>_<时间戳>/`，绝不覆盖已有目录。目录中保留：`config.json`、`history.json`/`history.csv`、`summary.json`、`best_model.pth`（验证集选中轮次）、`predictions.csv`、`test_metrics.json`、`record.json`、`training_curves.png`、`confusion_matrix.png`、`correct_predictions.png`、`wrong_predictions.png`。逐图预测记录全部 128 条样本。CLI 还在 `outputs/model_comparison_<时间戳>*.md/.json` 写新建的对比表与记录；`outputs/` 已被忽略，不提交权重、数据、虚拟环境或原始运行产物。
+每次实验创建全新的 `outputs/<组别>_<时间戳>/`，绝不覆盖已有目录。目录中保留：`config.json`、`history.json`/`history.csv`、`summary.json`、`best_model.pth`（验证集选中轮次）、`predictions.csv`、`test_metrics.json`、`record.json`、`training_curves.png`、`confusion_matrix.png`、`correct_predictions.png`、`wrong_predictions.png`。逐图预测记录全部 128 条样本。CLI 还在 `outputs/model_comparison_<时间戳>*.md/.json` 写新建的对比表与记录；`outputs/` 是重新训练时再生的目录，已被忽略，不随源码提交整个目录、权重、数据或虚拟环境。为让报告可独立阅读，`REPORT.md` 实际引用的 20 张 PNG、5 份 CSV、1 份 JSON 和 1 份 Markdown 已单独复制并提交到 `report_assets/`，来源和清单见[报告资源说明](report_assets/README.md)。
 
 训练和选模不读取测试集；`best_model.pth` 保存后会被重新载入模型并复验验证集准确率，通过后才调用成员 4 的 `evaluate_test`。Task 3 在运行前固定为轻量化 `optimized` + 与 B 相同的默认增强，并另跑一组只切换逆频率类别加权的消融；不按测试集结果挑模型。程序化汇总可这样使用：
 
@@ -35,7 +35,7 @@ rows = summarize_results(comparison_json)
 print(format_markdown_table(rows))
 ```
 
-当前实测环境、命令、结果及尚未完成的独立复现见报告；贡献与问题归因以各成员交付为准。成员 5 没有修改其他成员负责的源码，也没有直接向 `main` 提交或推送。集成工作提交到 `feature/integration`，独立复现仍待另一位成员完成。
+当前实测环境、命令、结果及尚未完成的独立复现见报告；贡献与问题归因以各成员交付为准。成员 5 没有修改其他成员负责的源码，也没有直接向 `main` 提交或推送。集成与报告附件提交在 `feature/integration`，通过 Pull Request 请求组员复核合入 `main`；独立复现仍待另一位成员完成。
 
 ## 开工前先确认成员和分支
 

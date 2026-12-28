@@ -4,8 +4,9 @@
 
 - 项目：`plant-disease-cnn`；分支：`feature/integration`
 - 正式运行日期：2026-12-27（Asia/Shanghai）
-- 交付分支：`feature/integration`；集成、实测与报告已完成，**尚未合并 `main`**；独立复现仍待另一位成员执行（见 6.4）
+- 交付分支：`feature/integration`；集成、实测与报告已完成，本次通过 Pull Request 请求合入 `main`，**尚未合并 `main`**；独立复现仍待另一位成员执行（见 6.4）
 - 数据与代码：使用仓库中已同步的真实 Beans 数据和队友已合入的模块；未修改其他成员负责的源码
+- 报告附件：[`report_assets/`](report_assets/README.md) 收录本报告引用的 20 张 PNG、5 份 CSV、1 份 JSON 和 1 份 Markdown，共 27 个文件；克隆仓库后即可离线查看
 
 ## 摘要
 
@@ -100,7 +101,7 @@ BatchNorm 对中间特征做归一化以稳定优化；Dropout 在训练时随�
 
 ### 5.1 模型对比总表
 
-以下全部为本机 16 线程正式运行的实际值，来源是 `outputs/` 下五个正式目录的 `record.json`；不是成员 3 或成员 4 旧数值的抄录。
+以下全部为本机 16 线程正式运行的实际值，来源是本地 `outputs/` 下五个正式目录的 `record.json`；随仓库发布的报告表格和图表副本位于 [`report_assets/`](report_assets/README.md)，不是成员 3 或成员 4 旧数值的抄录。
 
 | 组别 | 模型 | 数据增强 | 类别加权 | 最佳轮次 | 验证 Accuracy | 测试 Accuracy | Precision | Recall | Macro-F1 | 参数量 | 训练时间 (s) |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -110,7 +111,7 @@ BatchNorm 对中间特征做归一化以稳定优化；Dropout 在训练时随�
 | T3-optimized | OptimizedCNN | 是 | 否 | 4 | 77.44% | 75.00% | 74.91% | 75.08% | 0.7481 | 61,059 | 91.32 |
 | T3-optimized-weighted | OptimizedCNN | 是 | 是 | 4 | 77.44% | 74.22% | 74.17% | 74.31% | 0.7406 | 61,059 | 84.23 |
 
-同一份机器可读对比另存为 [`outputs/model_comparison_20261227-153310.json`](outputs/model_comparison_20261227-153310.json) 和 [`outputs/model_comparison_20261227-153310.md`](outputs/model_comparison_20261227-153310.md)。百分比在总表中保留两位小数，精确浮点值保留在 `record.json` 与 `test_metrics.json`。
+同一份机器可读对比另存为 [`report_assets/tables/model_comparison_20261227-153310.json`](report_assets/tables/model_comparison_20261227-153310.json) 和 [`report_assets/tables/model_comparison_20261227-153310.md`](report_assets/tables/model_comparison_20261227-153310.md)。百分比在总表中保留两位小数，精确浮点值保留在本地正式运行的 `record.json` 与 `test_metrics.json`。
 
 为观察拟合与泛化，补充选中轮次和结束轮次的准确率、验证损失：
 
@@ -130,31 +131,31 @@ BatchNorm 对中间特征做归一化以稳定优化；Dropout 在训练时随�
 
 **A：无增强 SimpleCNN**
 
-![A组训练与验证曲线](outputs/A_20261227-152411/training_curves.png)
+![A组训练与验证曲线](report_assets/figures/A/training_curves.png)
 
 A 的训练 Accuracy 从 53.97% 持续上升到 95.26%，训练损失不断下降；验证 Accuracy 在第 6 轮达到最高 80.45% 后回落，第 9–10 轮验证损失也上升到约 0.75，而训练损失继续降到约 0.14。这是明显的过拟合信号：模型越来越会拟合训练样本，但泛化没有同步改善，因此按验证集只保留第 6 轮的模型。
 
 **B：SimpleCNN + 数据增强**
 
-![B组训练与验证曲线](outputs/B_20261227-152542/training_curves.png)
+![B组训练与验证曲线](report_assets/figures/B/training_curves.png)
 
 B 的训练和验证损失都总体下降，验证 Accuracy 虽有波动，却从第 1 轮的 62.41% 上升到第 10 轮的 84.21%，选中轮次就是最后一轮。第 10 轮训练 Accuracy 80.08% 甚至低于验证 Accuracy，说明在本轮设置中增强和 Dropout 带来的正则化使训练任务更难，不能简单说模型已经严重过拟合。曲线仍在改善，但 10 轮是预先固定上限，本报告不把“训练更久一定更好”当成已验证结论。
 
 **C：ImprovedCNN + 数据增强**
 
-![C组训练与验证曲线](outputs/C_20261227-152658/training_curves.png)
+![C组训练与验证曲线](report_assets/figures/C/training_curves.png)
 
 C 的损失总体下降较慢，训练 Accuracy 到第 10 轮只有 74.95%。验证 Accuracy 起伏明显，第 9 轮达到最高 77.44%，随后第 10 轮降至 67.67%，验证损失由约 0.58 升至约 0.67。它没有出现 A 那种训练 Accuracy 95% 的过拟合形态，更像是在当前 10 轮、0.001 学习率下优化不足和验证波动并存；因此选中第 9 轮，而不是最后一轮。
 
 **T3-optimized：轻量化 OptimizedCNN + 数据增强**
 
-![T3-optimized训练与验证曲线](outputs/T3-optimized_20261227-152854/training_curves.png)
+![T3-optimized训练与验证曲线](report_assets/figures/T3-optimized/training_curves.png)
 
 optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.41%–75.94% 间波动，第 10 轮为 71.43%。验证损失在第 4 轮为 0.652735，后续有更低值但 Accuracy 没有超过 77.44%，仍严格按 Accuracy 选第 4 轮。它的训练 Accuracy 较低（选中轮次 70.21%，结束 73.79%），说明这个更小的网络在前 10 轮内尚未充分拟合；更充分的训练可能是后续方向，但未在本次验证。
 
 **T3-optimized-weighted：逆频率类别加权消融**
 
-![T3-optimized-weighted训练与验证曲线](outputs/T3-optimized-weighted_20261227-153028/training_curves.png)
+![T3-optimized-weighted训练与验证曲线](report_assets/figures/T3-optimized-weighted/training_curves.png)
 
 加权组同样在第 4 轮达到最高的 77.44%，选中轮次验证损失 0.657525，结束轮次验证 Accuracy 70.68%。曲线的总体形态与不加权 optimized 接近；加入权重没有带来更好的准确率或更稳定的选择。
 
@@ -196,23 +197,23 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 
 **图 5-1 A 的混淆矩阵**
 
-![A组混淆矩阵](outputs/A_20261227-152411/confusion_matrix.png)
+![A组混淆矩阵](report_assets/figures/A/confusion_matrix.png)
 
 **图 5-2 B 的混淆矩阵**
 
-![B组混淆矩阵](outputs/B_20261227-152542/confusion_matrix.png)
+![B组混淆矩阵](report_assets/figures/B/confusion_matrix.png)
 
 **图 5-3 C 的混淆矩阵**
 
-![C组混淆矩阵](outputs/C_20261227-152658/confusion_matrix.png)
+![C组混淆矩阵](report_assets/figures/C/confusion_matrix.png)
 
 **图 5-4 T3-optimized 的混淆矩阵**
 
-![T3-optimized混淆矩阵](outputs/T3-optimized_20261227-152854/confusion_matrix.png)
+![T3-optimized混淆矩阵](report_assets/figures/T3-optimized/confusion_matrix.png)
 
 **图 5-5 T3-optimized-weighted 的混淆矩阵**
 
-![T3-optimized-weighted混淆矩阵](outputs/T3-optimized-weighted_20261227-153028/confusion_matrix.png)
+![T3-optimized-weighted混淆矩阵](report_assets/figures/T3-optimized-weighted/confusion_matrix.png)
 
 逐组观察：
 
@@ -226,11 +227,11 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 
 **B 组正确样本示例（预测表顺序前 9 张）**
 
-![B组正确样本](outputs/B_20261227-152542/correct_predictions.png)
+![B组正确样本](report_assets/figures/B/correct_predictions.png)
 
 **B 组错分样本示例（预测表顺序前 9 张）**
 
-![B组错误样本](outputs/B_20261227-152542/wrong_predictions.png)
+![B组错误样本](report_assets/figures/B/wrong_predictions.png)
 
 成员 4 的拼图函数按预测表原始顺序左右展开，绿色标题为正确、红色标题为错误；不是按置信度排序。B 的正确拼图前 9 张恰好都是角斑病，置信度约 0.72–0.997，显示清晰病斑可被高置信度识别，但它们不代表总体正确样本的类别比例。所有组全部 128 条预测均保存在各自的 `predictions.csv`，每条含相对路径、真实/预测标签、类别索引与预测类别置信度。
 
@@ -243,11 +244,11 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 
 | 组别 | 正确样本图 | 错误样本图 | 错分数 |
 | --- | --- | --- | ---: |
-| A | [correct_predictions.png](outputs/A_20261227-152411/correct_predictions.png) | [wrong_predictions.png](outputs/A_20261227-152411/wrong_predictions.png) | 28 |
-| B | [correct_predictions.png](outputs/B_20261227-152542/correct_predictions.png) | [wrong_predictions.png](outputs/B_20261227-152542/wrong_predictions.png) | 22 |
-| C | [correct_predictions.png](outputs/C_20261227-152658/correct_predictions.png) | [wrong_predictions.png](outputs/C_20261227-152658/wrong_predictions.png) | 32 |
-| T3-optimized | [correct_predictions.png](outputs/T3-optimized_20261227-152854/correct_predictions.png) | [wrong_predictions.png](outputs/T3-optimized_20261227-152854/wrong_predictions.png) | 32 |
-| T3-optimized-weighted | [correct_predictions.png](outputs/T3-optimized-weighted_20261227-153028/correct_predictions.png) | [wrong_predictions.png](outputs/T3-optimized-weighted_20261227-153028/wrong_predictions.png) | 33 |
+| A | [correct_predictions.png](report_assets/figures/A/correct_predictions.png) | [wrong_predictions.png](report_assets/figures/A/wrong_predictions.png) | 28 |
+| B | [correct_predictions.png](report_assets/figures/B/correct_predictions.png) | [wrong_predictions.png](report_assets/figures/B/wrong_predictions.png) | 22 |
+| C | [correct_predictions.png](report_assets/figures/C/correct_predictions.png) | [wrong_predictions.png](report_assets/figures/C/wrong_predictions.png) | 32 |
+| T3-optimized | [correct_predictions.png](report_assets/figures/T3-optimized/correct_predictions.png) | [wrong_predictions.png](report_assets/figures/T3-optimized/wrong_predictions.png) | 32 |
+| T3-optimized-weighted | [correct_predictions.png](report_assets/figures/T3-optimized-weighted/correct_predictions.png) | [wrong_predictions.png](report_assets/figures/T3-optimized-weighted/wrong_predictions.png) | 33 |
 
 ### 5.6 分项比较与解释
 
@@ -275,8 +276,8 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 第二条命令的默认线程也是 16；两次实际以 CPU、torch 2.16.0+cpu 完成。正式环境记录：Python 3.11.9、torch 2.16.0+cpu、torchvision 0.29.2+cpu、NumPy 2.4.6、scikit-learn 1.9.1、Matplotlib 3.11.2、Pillow 13.0.0，Windows 单机 CPU 16 线程。第一条命令只运行 A；第二条在同一个新进程中依次运行另外四组，每组重新设定随机种子。全部五组 `epochs_run=10`、`seed=42`、`cpu_threads=16`。
 
 - 一 epoch 冒烟曾先用真实数据跑通完整流程（产物为 `A-smoke_...`，不列入正式表），并修复过汇总打印字段导致进程退出码非零的问题；随后正式的 16 线程运行退出码为 0，五组产物齐全。
-- 正式自检读取五个目录的 `predictions.csv`、`test_metrics.json`、`record.json`、`history.json` 和 PNG：每组恰 128 条逐图记录、相对图片路径均存在；从 CSV 重算的混淆矩阵、Accuracy、各类 P/R/F1、宏平均与记录一致；对角和分别为 100、106、96、96、95；重新载入后的验证 Accuracy 与选中轮次完全一致；`best_epoch` 确为验证 Accuracy 最早达到最大值的轮次；12 类产物均存在非空且四类图像为有效 PNG。自检日志和脚本仅保存在本地 `outputs/member5_verify.txt`、`outputs/member5_verify.py`，不作为交付源码。
-- 24 线程的一次 A 探索及一 epoch 冒烟属于工程验证，不混入五组正式比较。正式 A 目录是 `outputs/A_20261227-152411`，不要与探索目录混淆。
+- 正式自检读取五个目录的 `predictions.csv`、`test_metrics.json`、`record.json`、`history.json` 和 PNG：每组恰 128 条逐图记录、相对图片路径均存在；从 CSV 重算的混淆矩阵、Accuracy、各类 P/R/F1、宏平均与记录一致；对角和分别为 100、106、96、96、95；重新载入后的验证 Accuracy 与选中轮次完全一致；`best_epoch` 确为验证 Accuracy 最早达到最大值的轮次；12 类产物均存在非空且四类图像为有效 PNG。自检日志和脚本仅保存在本地 `outputs/member5_verify.txt`、`outputs/member5_verify.py`，不作为交付源码；报告引用的图表、预测和对比表副本已整理到 `report_assets/`。
+- 24 线程的一次 A 探索及一 epoch 冒烟属于工程验证，不混入五组正式比较。正式 A 的本地原始目录是 `outputs/A_20261227-152411`，不要与探索目录混淆；报告所用副本在 `report_assets/figures/A/` 和 `report_assets/predictions/A.csv`。
 
 ### 6.2 与成员 3 公开记录对照
 
@@ -303,7 +304,7 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 
 ### 6.3 成员 4 群内测试汇报对照（非原始日志）
 
-成员 4 在群内早期汇报的是接口和可视化自测：用真实测试集核对 128 条预测、原始计数矩阵及图表，正式指标明确留待训练模型交付后复测，并未用未训练模型冒充结果。群内随后还有一条联调复测汇报，给出了使用成员 3 选定模型的 A/B/C 测试指标。经只读核查 GitHub，这些后续文字没有进入 PR 正文、评论、评审或提交说明；成员 4 的 `outputs/eval_eaae82e_...` 原始目录也没有随仓库提交，本机未收到压缩包。因此以下只能作为**未归档的群内文字参考**，不能作为已审计的原始证据，也不替换本报告的正式实测值。
+成员 4 在群内早期汇报的是接口和可视化自测：用真实测试集核对 128 条预测、原始计数矩阵及图表，正式指标明确留待训练模型交付后复测，并未用未训练模型冒充结果。群内随后还有一条联调复测汇报，给出了使用成员 3 选定模型的 A/B/C 测试指标。经只读核查 GitHub，这些后续文字没有进入 PR 正文、评论、评审或提交说明；成员 4 的 `outputs/eval_eaae82e_...` 原始目录也没有随仓库提交，本机未收到压缩包。本报告的 `report_assets/` 是成员 5 本次重跑产物的报告副本，不是成员 4 的原始评估目录。因此以下只能作为**未归档的群内文字参考**，不能作为已审计的原始证据，也不替换本报告的正式实测值。
 
 | 组别 | 群内联调汇报：Acc / 宏P / 宏R / Macro-F1 | 本机正式实跑：Acc / 宏P / 宏R / Macro-F1 | 对照说明 |
 | --- | --- | --- | --- |
@@ -342,16 +343,16 @@ optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.4
 
 ## 附录：可追溯产物索引
 
-以下均位于本地仓库、被 `.gitignore` 忽略的 `outputs/`，不提交权重、原始图片或虚拟环境。
+为让其他成员克隆仓库后直接阅读完整报告，本报告引用的全部附件已按用途整理到随 Git 提交的 [`report_assets/`](report_assets/README.md)：`figures/` 存 20 张 PNG，`predictions/` 存 5 份逐图预测 CSV，`tables/` 存模型对比 JSON 与 Markdown。资源目录说明、来源映射和完整清单见 [`report_assets/README.md`](report_assets/README.md)。
 
-| 组别 | 本地正式产物目录 | 训练曲线 | 混淆矩阵 | 逐图预测 |
+| 组别 | 本地原始正式目录（仅本地，未提交） | 训练曲线（仓库内） | 混淆矩阵（仓库内） | 逐图预测（仓库内） |
 | --- | --- | --- | --- | --- |
-| A | `outputs/A_20261227-152411/` | [曲线](outputs/A_20261227-152411/training_curves.png) | [矩阵](outputs/A_20261227-152411/confusion_matrix.png) | [predictions.csv](outputs/A_20261227-152411/predictions.csv) |
-| B | `outputs/B_20261227-152542/` | [曲线](outputs/B_20261227-152542/training_curves.png) | [矩阵](outputs/B_20261227-152542/confusion_matrix.png) | [predictions.csv](outputs/B_20261227-152542/predictions.csv) |
-| C | `outputs/C_20261227-152658/` | [曲线](outputs/C_20261227-152658/training_curves.png) | [矩阵](outputs/C_20261227-152658/confusion_matrix.png) | [predictions.csv](outputs/C_20261227-152658/predictions.csv) |
-| T3-optimized | `outputs/T3-optimized_20261227-152854/` | [曲线](outputs/T3-optimized_20261227-152854/training_curves.png) | [矩阵](outputs/T3-optimized_20261227-152854/confusion_matrix.png) | [predictions.csv](outputs/T3-optimized_20261227-152854/predictions.csv) |
-| T3-optimized-weighted | `outputs/T3-optimized-weighted_20261227-153028/` | [曲线](outputs/T3-optimized-weighted_20261227-153028/training_curves.png) | [矩阵](outputs/T3-optimized-weighted_20261227-153028/confusion_matrix.png) | [predictions.csv](outputs/T3-optimized-weighted_20261227-153028/predictions.csv) |
+| A | `outputs/A_20261227-152411/` | [曲线](report_assets/figures/A/training_curves.png) | [矩阵](report_assets/figures/A/confusion_matrix.png) | [predictions.csv](report_assets/predictions/A.csv) |
+| B | `outputs/B_20261227-152542/` | [曲线](report_assets/figures/B/training_curves.png) | [矩阵](report_assets/figures/B/confusion_matrix.png) | [predictions.csv](report_assets/predictions/B.csv) |
+| C | `outputs/C_20261227-152658/` | [曲线](report_assets/figures/C/training_curves.png) | [矩阵](report_assets/figures/C/confusion_matrix.png) | [predictions.csv](report_assets/predictions/C.csv) |
+| T3-optimized | `outputs/T3-optimized_20261227-152854/` | [曲线](report_assets/figures/T3-optimized/training_curves.png) | [矩阵](report_assets/figures/T3-optimized/confusion_matrix.png) | [predictions.csv](report_assets/predictions/T3-optimized.csv) |
+| T3-optimized-weighted | `outputs/T3-optimized-weighted_20261227-153028/` | [曲线](report_assets/figures/T3-optimized-weighted/training_curves.png) | [矩阵](report_assets/figures/T3-optimized-weighted/confusion_matrix.png) | [predictions.csv](report_assets/predictions/T3-optimized-weighted.csv) |
 
-每个正式目录还包含 `config.json`、`history.csv`、`history.json`、`summary.json`、`best_model.pth`、`test_metrics.json`、`record.json`、`correct_predictions.png`、`wrong_predictions.png`；清洗汇总见 `outputs/model_comparison_20261227-153310.md`/`.json`、本地诊断 `outputs/member5_analysis.txt`、本地自检 `outputs/member5_verify.txt`。
+每个原始正式目录还包含 `config.json`、`history.csv`、`history.json`、`summary.json`、`best_model.pth`、`test_metrics.json`、`record.json` 以及四张 PNG。其中报告引用的 `training_curves.png`、`confusion_matrix.png`、`correct_predictions.png`、`wrong_predictions.png` 已按组别复制到 `report_assets/figures/<组别>/`，清洗后的模型对比副本在 `report_assets/tables/`；权重、原始数据、逐轮历史、本地诊断 `outputs/member5_analysis.txt` 和自检 `outputs/member5_verify.txt` 仍只留在本机，不随仓库发布。
 
-> 可移植性说明：上述图像和权重是本地运行产物，按协作规则不纳入 Git。`REPORT.md` 是可提交的报告源文件，其中矩阵原始计数与全部指标已用文字/表格写入；若需在另一台机器离线阅读带图版本，应一并打包本地 `outputs/` 图表，而不是提交模型权重或原始数据集。
+> 可移植性说明：`REPORT.md` 与 `report_assets/` 中的 27 个附件均已纳入 Git，链接是相对仓库根目录的路径；其他成员克隆或下载仓库后无需依赖本机 `outputs/`、`datasets/` 或虚拟环境即可查看全部图表与数据附件。`outputs/` 仍是被忽略的训练再生目录，重新运行 `main.py` 只会在其中创建新目录，不会覆盖随报告提交的资源。本次没有上传模型权重或原始数据集。
