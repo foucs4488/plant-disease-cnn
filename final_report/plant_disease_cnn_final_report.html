@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基于卷积神经网络的植物叶片病害识别｜最终实验报告</title>
+  <style>
+
+:root {
+  --navy: #102f3f;
+  --teal: #0d7977;
+  --teal-dark: #075b5c;
+  --sky: #e9f5f4;
+  --ink: #1f2b31;
+  --muted: #52636c;
+  --line: #cfddde;
+  --paper: #ffffff;
+  --canvas: #eaf0f1;
+  --amber: #ad651c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC",
+    "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.82;
+  text-rendering: optimizeLegibility;
+}
+.document {
+  max-width: 1060px;
+  margin: 30px auto 54px;
+  padding: 44px 68px 58px;
+  background: var(--paper);
+  box-shadow: 0 18px 55px rgba(16, 47, 63, .12);
+  border-radius: 18px;
+}
+.cover {
+  position: relative;
+  overflow: hidden;
+  margin: -16px -22px 34px;
+  padding: 42px 44px 34px;
+  color: #f0fbfb;
+  background:
+    radial-gradient(circle at 92% 6%, rgba(109, 223, 202, .25) 0 15%, transparent 43%),
+    linear-gradient(132deg, #102f3f 0%, #124d5c 49%, #0d7977 100%);
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(15, 66, 75, .23);
+}
+.cover::before {
+  content: "COURSE PROJECT  ·  FINAL DELIVERY";
+  position: absolute;
+  top: 22px;
+  right: 32px;
+  font: 700 10px/1.5 "Segoe UI", sans-serif;
+  letter-spacing: .17em;
+  color: #b8e9e3;
+  opacity: .82;
+}
+.cover h1 {
+  max-width: 720px;
+  margin: 24px 0 8px;
+  color: #fff;
+  border: 0;
+  padding: 0;
+  font-size: 2.25rem;
+  line-height: 1.35;
+  letter-spacing: .02em;
+}
+.cover h1 + p { margin: 4px 0 24px; font-size: 1.12rem; color: #bdeee8; }
+.cover strong { color: inherit; }
+.cover h1 + p strong { font-weight: 600; }
+.cover ul {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px 20px;
+  margin: 0;
+  padding: 22px 0 0;
+  border-top: 1px solid rgba(219, 255, 249, .24);
+  font-size: .9rem;
+  line-height: 1.68;
+  list-style: none;
+}
+.cover li {
+  position: relative;
+  margin: 0;
+  padding-left: 17px;
+  color: #e0f4f2;
+}
+.cover li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .68em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #77dacb;
+}
+.cover a { color: #aef6e8; text-decoration-color: rgba(174, 246, 232, .55); }
+.cover code { color: #d6fff9; background: rgba(255, 255, 255, .10); }
+
+.toc-card {
+  margin: 0 0 30px;
+  padding: 19px 25px 20px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  background: #f6fbfa;
+  border-radius: 4px 12px 12px 4px;
+}
+.toc-card .toc-title {
+  margin: 0 0 7px;
+  color: var(--teal-dark);
+  font-size: .96rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.toc-card .toc > ul { margin: 0; padding-left: 1.25em; }
+.toc-card .toc ul ul { padding-left: 1.2em; margin: .12em 0; }
+.toc-card li { margin: .1em 0; }
+.toc-card li::marker { color: var(--teal); }
+.toc-card a { color: #24525e; text-decoration: none; }
+.toc-card a:hover { color: var(--teal-dark); text-decoration: underline; }
+
+h1, h2, h3, h4 { color: var(--navy); line-height: 1.42; }
+.headerlink { display: none !important; }
+h2 {
+  margin: 2.25em 0 1em;
+  padding: 0 0 .46em;
+  border-bottom: 2px solid var(--teal);
+  font-size: 1.64rem;
+  letter-spacing: .01em;
+}
+h3 {
+  margin: 1.75em 0 .65em;
+  color: var(--teal-dark);
+  font-size: 1.18rem;
+}
+h4 { margin: 1.4em 0 .5em; font-size: 1.03rem; }
+h2 a, h3 a, h4 a, h5 a, h6 a { color: inherit; text-decoration: none; }
+p { margin: .68em 0; orphans: 3; widows: 3; }
+strong { color: #102f3f; }
+a { color: #076f7d; text-decoration-thickness: .07em; text-underline-offset: .16em; }
+a:hover { color: #ac4e15; }
+ul, ol { padding-left: 1.65em; margin: .6em 0 1em; }
+li { margin: .25em 0; }
+li > p { margin: .15em 0; }
+li input[type="checkbox"] { margin-right: .35em; accent-color: var(--teal); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+blockquote {
+  margin: 1.35em 0;
+  padding: .8em 1.2em;
+  color: #214955;
+  background: #f0f9f8;
+  border-left: 4px solid #5fb5ae;
+  border-radius: 0 9px 9px 0;
+}
+blockquote p { margin: .25em 0; }
+code {
+  font-family: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+  font-size: .88em;
+  color: #174a5c;
+  background: #edf4f6;
+  padding: .13em .36em;
+  border-radius: 4px;
+  word-break: break-word;
+}
+pre {
+  margin: 1em 0 1.4em;
+  padding: 16px 19px;
+  background: #102b38;
+  color: #e1f2f5;
+  border-radius: 10px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+pre code { padding: 0; color: inherit; background: transparent; font-size: .86rem; }
+table {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.1em 0 1.5em;
+  font-size: .9rem;
+  line-height: 1.62;
+  font-variant-numeric: tabular-nums;
+}
+thead { display: table-header-group; }
+th, td {
+  padding: 8px 11px;
+  border: 1px solid #c9d8dc;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th { color: #f5ffff; background: #164b5b; font-weight: 600; }
+tbody tr:nth-child(even) td { background: #f5f9fa; }
+tbody tr:hover td { background: #edf8f6; }
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 710px;
+  margin: 1.15em auto .65em;
+  border: 1px solid #d8e4e6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(27, 63, 72, .08);
+}
+p:has(> img) { text-align: center; }
+p:has(> img) + p { color: var(--muted); font-size: .9rem; }
+
+.colophon {
+  margin-top: 3.5em;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .83rem;
+  text-align: center;
+  letter-spacing: .04em;
+}
+
+@media (max-width: 760px) {
+  .document { margin: 0; padding: 24px 22px 40px; border-radius: 0; }
+  .cover { margin: -10px -8px 24px; padding: 30px 25px 26px; border-radius: 14px; }
+  .cover h1 { font-size: 1.75rem; }
+  .cover::before { position: static; display: block; margin-top: 2px; }
+  .cover h1 { margin-top: 8px; }
+  table { display: block; overflow-x: auto; white-space: normal; }
+  h2 { font-size: 1.42rem; }
+}
+
+@page {
+  size: A4;
+  margin: 16mm 13mm 17mm 13mm;
+}
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body { background: #fff !important; font-size: 10pt; line-height: 1.68; }
+  .document { max-width: none; width: auto; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  .cover {
+    min-height: 255mm;
+    margin: 0;
+    padding: 36mm 19mm 20mm;
+    border-radius: 6mm;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .cover::before { top: 24mm; right: 18mm; font-size: 8pt; }
+  .cover h1 { margin-top: 12mm; font-size: 29pt; line-height: 1.42; }
+  .cover h1 + p { font-size: 13pt; margin-bottom: 13mm; }
+  .cover ul { gap: 4mm; padding-top: 8mm; font-size: 9.3pt; line-height: 1.72; }
+  .toc-card { margin-bottom: 8mm; padding: 5mm 7mm; break-after: page; page-break-after: always; }
+  .toc-card .toc-title { font-size: 11pt; }
+  .toc-card .toc > ul { columns: 2; column-gap: 9mm; }
+  .toc-card .toc > ul > li { break-inside: avoid; }
+  .toc-card .toc ul ul { display: none; }
+  .toc-card a { font-size: 9.2pt; }
+  h2 {
+    margin: 0 0 5mm;
+    padding-bottom: 2.4mm;
+    font-size: 19pt;
+    break-before: page;
+    page-break-before: always;
+    break-after: avoid;
+  }
+  h3 { margin: 6mm 0 2.5mm; font-size: 12.5pt; break-after: avoid; }
+  h3 + p { break-after: avoid; page-break-after: avoid; }
+  h4 { margin: 4mm 0 2mm; font-size: 11pt; break-after: avoid; }
+  h2 + h3 { margin-top: 2mm; }
+  p { margin: 2.4mm 0; }
+  a { color: #086976; text-decoration: none; }
+  code { font-size: .92em; }
+  pre { margin: 3mm 0 4mm; padding: 3mm 4mm; border-radius: 2mm; break-inside: avoid; }
+  pre code { font-size: 8pt; }
+  table { margin: 3mm 0 4mm; font-size: 8.3pt; line-height: 1.52; }
+  th, td { padding: 1.45mm 2mm; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  img { max-height: 151mm; margin: 3mm auto 2mm; border-radius: 2mm; box-shadow: none; break-inside: avoid; }
+  img[src*="confusion_matrix"] { max-height: 108mm; width: auto; }
+  p:has(> img) { break-inside: avoid; break-after: avoid; }
+  blockquote { margin: 3mm 0; padding: 2.5mm 4mm; break-inside: avoid; }
+  .colophon { margin-top: 10mm; padding-top: 4mm; font-size: 8pt; }
+}
+
+  </style>
+</head>
+<body>
+  <main class="document">
+    <header class="cover">
+<h1 id="基于卷积神经网络的植物叶片病害识别">基于卷积神经网络的植物叶片病害识别<a class="headerlink" href="#基于卷积神经网络的植物叶片病害识别" title="Permanent link">§</a></h1>
+<p><strong>最终实验报告｜成员 5 集成、对比实验与错分分析</strong></p>
+<ul>
+<li>项目：<code>plant-disease-cnn</code>；交付分支：<code>feature/integration</code></li>
+<li>版本：最终版，2026-12-30（Asia/Shanghai）；五组正式运行日期：2026-12-27</li>
+<li>合并状态：成员 5 的集成与附件归档已通过 <a href="https://github.com/foucs4488/plant-disease-cnn/pull/5">PR #5</a> 合入 <code>main</code>（<code>c38c179</code>）；成员 1–4 的 PR #1–#4 也均已合并。本最终版在成员 5 的 <code>feature/integration</code> 分支继续修订，未直接向 <code>main</code> 推送</li>
+<li>可复现性：成员 4 的独立测试复核已公开归档于 <a href="https://github.com/foucs4488/plant-disease-cnn/pull/4#issuecomment-8214465945">PR #4 评论</a>；最终版另补入在全新克隆、全新虚拟环境中真实重跑 A/B/C 的独立复验结果，见 6.5</li>
+<li>数据与代码：使用同步后的真实 Beans 数据和队友已合入的模块；未改写其他成员负责的模块源码</li>
+<li>原始报告附件：<a href="../report_assets/README.md"><code>report_assets/</code></a> 收录初版报告引用的 20 张 PNG、5 份 CSV、1 份 JSON 和 1 份 Markdown，共 27 个文件；克隆仓库后即可离线查看。最终版另在 <a href="../report_assets/reproduction/README.md"><code>report_assets/reproduction/</code></a> 保存可审计的复验记录</li>
+<li>五名成员的分工、分支、提交与公开验收依据：<a href="../TEAM_CONTRIBUTIONS.md"><code>TEAM_CONTRIBUTIONS.md</code></a></li>
+</ul>
+
+    </header>
+    <nav class="toc-card" aria-label="报告目录">
+      <div class="toc-title">阅读导航 / CONTENTS</div>
+<div class="toc">
+<ul>
+<li><a href="#摘要">摘要</a></li>
+<li><a href="#1-任务背景与集成范围">1. 任务背景与集成范围</a></li>
+<li><a href="#2-数据集">2. 数据集</a></li>
+<li><a href="#3-cnn-原理与所用模型">3. CNN 原理与所用模型</a><ul>
+<li><a href="#31-原理简述">3.1 原理简述</a></li>
+<li><a href="#32-三种实际网络结构">3.2 三种实际网络结构</a></li>
+</ul>
+</li>
+<li><a href="#4-实验设计">4. 实验设计</a><ul>
+<li><a href="#41-五组配置">4.1 五组配置</a></li>
+<li><a href="#42-固定设置与数据增强">4.2 固定设置与数据增强</a></li>
+<li><a href="#43-指标口径">4.3 指标口径</a></li>
+</ul>
+</li>
+<li><a href="#5-实验结果与分析">5. 实验结果与分析</a><ul>
+<li><a href="#51-模型对比总表">5.1 模型对比总表</a></li>
+<li><a href="#52-训练与验证曲线">5.2 训练与验证曲线</a></li>
+<li><a href="#53-各类别指标">5.3 各类别指标</a></li>
+<li><a href="#54-混淆矩阵与主要错分方向">5.4 混淆矩阵与主要错分方向</a></li>
+<li><a href="#55-正确与错误样本">5.5 正确与错误样本</a></li>
+<li><a href="#56-分项比较与解释">5.6 分项比较与解释</a></li>
+</ul>
+</li>
+<li><a href="#6-可复现性独立复验与队友记录对照">6. 可复现性、独立复验与队友记录对照</a><ul>
+<li><a href="#61-实际复跑与集成自检">6.1 实际复跑与集成自检</a></li>
+<li><a href="#62-与成员-3-公开记录对照">6.2 与成员 3 公开记录对照</a></li>
+<li><a href="#63-成员-4-公开复核记录pr-4-评论">6.3 成员 4 公开复核记录（PR #4 评论）</a></li>
+<li><a href="#64-验收状态">6.4 验收状态</a></li>
+<li><a href="#65-最终版独立副本复验报告定稿增补">6.5 最终版独立副本复验（报告定稿增补）</a></li>
+</ul>
+</li>
+<li><a href="#7-结论局限与建议">7. 结论、局限与建议</a><ul>
+<li><a href="#71-结论">7.1 结论</a></li>
+<li><a href="#72-局限">7.2 局限</a></li>
+<li><a href="#73-后续建议">7.3 后续建议</a></li>
+</ul>
+</li>
+<li><a href="#附录可追溯产物索引">附录：可追溯产物索引</a></li>
+</ul>
+</div>
+
+    </nav>
+<h2 id="摘要">摘要<a class="headerlink" href="#摘要" title="Permanent link">§</a></h2>
+<p>本文将成员 1 的数据加载与增强、成员 2 的模型、成员 3 的训练与验证、成员 4 的测试评估与可视化接通为一条可复跑的流程，并在真实数据上完成五组正式实验。全部实验固定随机种子 42、10 个 epoch、批大小 32、Adam 初始学习率 0.001、CPU 16 线程；仅用验证集选择最佳轮次，重新载入模型后才在 128 张测试图片上评估。</p>
+<p>主要结论如下。</p>
+<ol>
+<li><strong>B（SimpleCNN + 增强）是本次实验中验证和测试表现最好的方案</strong>：验证 Accuracy 84.21%，测试 Accuracy 82.81%，Macro-F1 0.8246。相比无增强的 A，测试 Accuracy 提高 4.69 个百分点，Macro-F1 提高 0.0403。</li>
+<li><strong>C 的测试 Accuracy 为 75.00%，低于 B 的 82.81%</strong>。C 的参数量仅为 B 的 4.44%，但验证和测试表现更弱；C 同时改变了通道宽度、分类头和归一化/正则化，因此不能把差异归因于某一个部件。</li>
+<li><strong>Task 3 的 <code>optimized</code> 以 61,059 个参数达到与 C 相同的验证 Accuracy 77.44% 和测试 Accuracy 75.00%</strong>，参数比 C 少 35.10%，比 B 少 97.12%；但相对 B 仍损失 7.81 个百分点的测试 Accuracy。它体现了“小幅牺牲精度换取显著轻量化”的取舍，并没有超过 B。</li>
+<li><strong>逆频率类别加权的消融没有带来收益</strong>：加权组的测试 Accuracy 为 74.22%，比不加权的 optimized 低 0.78 个百分点；训练集三类样本数几乎相同，加权只让 1 张角斑病测试图从正确变为误判为豆锈病。</li>
+</ol>
+<p>B 是本次单机、单一种子、10 轮设置下的首选方案；optimized 是参数量受限时的候选。成员 3、4 的原始训练/测试目录未随仓库提供；成员 3 的 PR #2 训练记录和成员 4 在 PR #4 的公开复核评论作为队友独立记录，与成员 5 的正式重跑对照但不替换正式值。成员 5 的最终版还补充了干净克隆独立复验；各条证据的来源、数值一致程度和边界见第 6、7 节。</p>
+<h2 id="1-任务背景与集成范围">1. 任务背景与集成范围<a class="headerlink" href="#1-任务背景与集成范围" title="Permanent link">§</a></h2>
+<p>豆类叶片病害图像有三类：<code>angular_leaf_spot</code>（角斑病，索引 0）、<code>bean_rust</code>（豆锈病，索引 1）和 <code>healthy</code>（健康，索引 2）。任务要求用卷积神经网络完成三分类，并交付可复现的完整流程、模型对比表和包含曲线、混淆矩阵及错分样本图的报告。</p>
+<p>成员 5 只修改了自己负责的 <code>main.py</code>、<code>experiments.py</code>、<code>README.md</code> 和本报告 <code>REPORT.md</code>，并只调用队友约定的接口：</p>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>使用接口/文件</th>
+<th>集成作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>数据</td>
+<td><code>data.build_dataloaders</code>、<code>transforms.build_transforms</code></td>
+<td>保持 1034/133/128 官方划分，只对训练集随机增强</td>
+</tr>
+<tr>
+<td>模型</td>
+<td><code>models.build_model</code> 及 Simple/Improved/OptimizedCNN</td>
+<td>按配置构建网络，记录参数量</td>
+</tr>
+<tr>
+<td>训练</td>
+<td><code>train.build_criterion</code>、<code>build_optimizer_and_scheduler</code>、<code>fit</code>、<code>evaluate</code>、<code>save_training_artifacts</code></td>
+<td>训练、按验证集选模、保存模型和记录</td>
+</tr>
+<tr>
+<td>测试</td>
+<td><code>test.evaluate_test</code></td>
+<td>重载最佳模型后评估 128 张测试图及逐类指标</td>
+</tr>
+<tr>
+<td>可视化</td>
+<td><code>visualize.plot_history</code>、<code>plot_confusion_matrix</code>、<code>plot_prediction_examples</code></td>
+<td>输出曲线、原始计数矩阵、正确/错误样本图</td>
+</tr>
+</tbody>
+</table>
+<p><code>experiments.py</code> 增加 Task 3 的两个固定配置和汇总工具；<code>main.py</code> 负责设备、种子、目录、产物归档及对比表。集成没有改动队友源码；不同组使用独立目录，不覆盖已有输出。</p>
+<h2 id="2-数据集">2. 数据集<a class="headerlink" href="#2-数据集" title="Permanent link">§</a></h2>
+<p>使用 Beans 的官方划分，没有重新划分，也没有把测试图片用于训练、调参或选模。</p>
+<table>
+<thead>
+<tr>
+<th>划分</th>
+<th style="text-align: right;"><code>angular_leaf_spot</code></th>
+<th style="text-align: right;"><code>bean_rust</code></th>
+<th style="text-align: right;"><code>healthy</code></th>
+<th style="text-align: right;">合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>训练（train）</td>
+<td style="text-align: right;">345</td>
+<td style="text-align: right;">348</td>
+<td style="text-align: right;">341</td>
+<td style="text-align: right;">1,034</td>
+</tr>
+<tr>
+<td>验证（val）</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">133</td>
+</tr>
+<tr>
+<td>测试（test）</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;">128</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">436</td>
+<td style="text-align: right;">427</td>
+<td style="text-align: right;">1,295</td>
+</tr>
+</tbody>
+</table>
+<p>三类真实分布较均衡，但训练集、验证集、测试集较小；测试集中 1 张图片就对应 0.78125 个百分点，比较结果时必须考虑这一粒度。所有图片为 RGB，统一到 128×128，并按 ImageNet 的均值 <code>[0.485, 0.456, 0.406]</code>、标准差 <code>[0.229, 0.224, 0.225]</code> 归一化。</p>
+<h2 id="3-cnn-原理与所用模型">3. CNN 原理与所用模型<a class="headerlink" href="#3-cnn-原理与所用模型" title="Permanent link">§</a></h2>
+<h3 id="31-原理简述">3.1 原理简述<a class="headerlink" href="#31-原理简述" title="Permanent link">§</a></h3>
+<p>卷积层用可学习的局部卷积核在图像上滑动，同一卷积核共享权重，因此能以较少参数提取局部纹理、边缘和病斑；多层卷积由低级纹理逐层组合成更抽象的病害特征。ReLU 提供非线性，最大池化降低特征图空间尺寸并保留显著响应，也使表示对小幅位移更稳健。分类头的全连接层把特征映射为三个类别的未归一化分数（logits），交叉熵损失把 softmax 概率与真实标签比较，优化器 Adam 根据梯度的一、二阶矩估计更新参数。</p>
+<p>BatchNorm 对中间特征做归一化以稳定优化；Dropout 在训练时随机置零激活以抑制过拟合。全局平均池化（GAP）对每个通道的空间响应取平均，能大幅减少分类头的参数量。本文的 SimpleCNN 使用大尺寸全连接头，ImprovedCNN 改为 GAP 和 Dropout，OptimizedCNN 进一步压缩卷积通道并用单层小分类头。</p>
+<h3 id="32-三种实际网络结构">3.2 三种实际网络结构<a class="headerlink" href="#32-三种实际网络结构" title="Permanent link">§</a></h3>
+<table>
+<thead>
+<tr>
+<th>网络</th>
+<th>主要结构（均输入 3×128×128，输出 3 个 logits）</th>
+<th style="text-align: right;">参数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SimpleCNN</td>
+<td>3 个卷积块，通道 16/32/64，每个卷积为 3×3、padding=1，接 ReLU 和 2×2 最大池化；压平为 16,384 维后接 Linear(16384→128)+ReLU+Linear(128→3)</td>
+<td style="text-align: right;">2,121,251</td>
+</tr>
+<tr>
+<td>ImprovedCNN</td>
+<td>3 个卷积块，通道 32/64/128，均接 BatchNorm+ReLU，前两阶段后各接最大池化，第三阶段后接 GAP；再接 Dropout(0.3) 和 Linear(128→3)</td>
+<td style="text-align: right;">94,083</td>
+</tr>
+<tr>
+<td>OptimizedCNN</td>
+<td><strong>4 个卷积层</strong>，通道 16/32/64/64，均接 BatchNorm+ReLU；前三个卷积后各接最大池化，第四个卷积后接 GAP；再接 Dropout(0.2) 和 Linear(64→3)</td>
+<td style="text-align: right;">61,059</td>
+</tr>
+</tbody>
+</table>
+<p>网络参数差异的关键是分类头：SimpleCNN 的第一个全连接层就有 2,097,280 个参数，约占其总参数的 98.87%；ImprovedCNN 用 GAP 去掉大矩阵，并用更深、更宽的特征通道取代；OptimizedCNN 则把通道压回 16/32/64、增加一层 64 通道卷积，最后用 64 维 GAP 特征直接分类。</p>
+<blockquote>
+<p>结构说明以实际执行的模型代码为准。<code>models/optimized_cnn.py</code> 顶部注释写“三层卷积”，但 <code>features</code> 实际含四个 <code>Conv2d</code>；本报告按前向实际结构统计，未修改成员 2 的源码。</p>
+</blockquote>
+<h2 id="4-实验设计">4. 实验设计<a class="headerlink" href="#4-实验设计" title="Permanent link">§</a></h2>
+<h3 id="41-五组配置">4.1 五组配置<a class="headerlink" href="#41-五组配置" title="Permanent link">§</a></h3>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>模型</th>
+<th>训练增强</th>
+<th>类别权重</th>
+<th>比较目的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>SimpleCNN</td>
+<td>关闭</td>
+<td>不加权</td>
+<td>无增强基线，观察拟合与泛化</td>
+</tr>
+<tr>
+<td>B</td>
+<td>SimpleCNN</td>
+<td>开启</td>
+<td>不加权</td>
+<td>与 A 比较增强的总体效果</td>
+</tr>
+<tr>
+<td>C</td>
+<td>ImprovedCNN</td>
+<td>与 B 相同</td>
+<td>不加权</td>
+<td>与 B 比较更深但更小的改进网络</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>OptimizedCNN</td>
+<td>与 B 相同</td>
+<td>不加权</td>
+<td>Task 3：保持增强设置，压缩模型显著性参数量</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>OptimizedCNN</td>
+<td>与 B 相同</td>
+<td>逆频率加权</td>
+<td>可选消融：加权能否改善类别间漏判</td>
+</tr>
+</tbody>
+</table>
+<p>“类别权重”只改变交叉熵的权重。加权组使用训练集频数计算 <code>w_c = N / (K·n_c)</code>，得到约 <code>[0.9990, 0.9904, 1.0108]</code>；因为三类接近均衡，权重都接近 1，这是后文只能观察到很小变化的背景之一。</p>
+<h3 id="42-固定设置与数据增强">4.2 固定设置与数据增强<a class="headerlink" href="#42-固定设置与数据增强" title="Permanent link">§</a></h3>
+<ul>
+<li>优化器 Adam，初始学习率 0.001；不启用学习率调度器或早停；权重衰减为 0。批大小 32，每个 epoch 末尾评估验证集，五组均完整训练 10 个 epoch。</li>
+<li>增强只作用于训练集：先缩放到 144，再随机裁剪 128×128（面积比例 0.8–1.0），水平翻转概率 0.5，并做亮度、对比度、饱和度各 0.2 的 ColorJitter；随后转为张量并归一化。A 直接缩放到 128×128；验证集、测试集不做随机增强。</li>
+<li>每次实验固定随机种子 42。正式运行统一使用 CPU 的 16 个线程（<code>--threads 16</code> 是命令行默认值）；CPU 线程数会改变浮点归约顺序，因此没有把不同线程数的探索运行混入正式表。</li>
+<li>以<strong>验证集 Accuracy 最高的 epoch</strong>作为选中轮次；并列时保留最早达到的轮次。<code>best_model.pth</code> 保存后重新载入新模型，复验验证集 Accuracy 一致，才由成员 4 的 <code>evaluate_test</code> 读取测试集一次。测试集没有参与反向传播、超参数调整或最佳轮次选择。</li>
+</ul>
+<h3 id="43-指标口径">4.3 指标口径<a class="headerlink" href="#43-指标口径" title="Permanent link">§</a></h3>
+<ul>
+<li>Accuracy = 对角线正确数 ÷ 128；Precision、Recall = 三个类别各自查准率、查全率的简单算术平均（macro）；Macro-F1 = 三个类别 F1 的算术平均。每类指标也单独保存。</li>
+<li>混淆矩阵为原始样本数，行是真实类别、列是预测类别，顺序固定为角斑病、豆锈病、健康；每个矩阵总和为 128，对角线之和除以 128 等于 Accuracy。</li>
+<li>训练时间为 <code>train.fit</code> 返回的 <code>training_seconds</code>。它是本机单次运行记录，包含数据增强带来的开销，受 CPU、系统负载等影响，不宜跨机器精确比较。</li>
+</ul>
+<h2 id="5-实验结果与分析">5. 实验结果与分析<a class="headerlink" href="#5-实验结果与分析" title="Permanent link">§</a></h2>
+<h3 id="51-模型对比总表">5.1 模型对比总表<a class="headerlink" href="#51-模型对比总表" title="Permanent link">§</a></h3>
+<p>以下全部为本机 16 线程正式运行的实际值，来源是本地 <code>outputs/</code> 下五个正式目录的 <code>record.json</code>；随仓库发布的报告表格和图表副本位于 <a href="../report_assets/README.md"><code>report_assets/</code></a>，不是成员 3 或成员 4 旧数值的抄录。</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>模型</th>
+<th>数据增强</th>
+<th>类别加权</th>
+<th style="text-align: right;">最佳轮次</th>
+<th style="text-align: right;">验证 Accuracy</th>
+<th style="text-align: right;">测试 Accuracy</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">Macro-F1</th>
+<th style="text-align: right;">参数量</th>
+<th style="text-align: right;">训练时间 (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>SimpleCNN</td>
+<td>否</td>
+<td>否</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">80.45%</td>
+<td style="text-align: right;">78.12%</td>
+<td style="text-align: right;">80.15%</td>
+<td style="text-align: right;">78.09%</td>
+<td style="text-align: right;">0.7844</td>
+<td style="text-align: right;">2,121,251</td>
+<td style="text-align: right;">60.52</td>
+</tr>
+<tr>
+<td><strong>B</strong></td>
+<td>SimpleCNN</td>
+<td>是</td>
+<td>否</td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;"><strong>84.21%</strong></td>
+<td style="text-align: right;"><strong>82.81%</strong></td>
+<td style="text-align: right;"><strong>82.78%</strong></td>
+<td style="text-align: right;"><strong>82.93%</strong></td>
+<td style="text-align: right;"><strong>0.8246</strong></td>
+<td style="text-align: right;">2,121,251</td>
+<td style="text-align: right;">71.55</td>
+</tr>
+<tr>
+<td>C</td>
+<td>ImprovedCNN</td>
+<td>是</td>
+<td>否</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">75.00%</td>
+<td style="text-align: right;">75.67%</td>
+<td style="text-align: right;">74.99%</td>
+<td style="text-align: right;">0.7518</td>
+<td style="text-align: right;">94,083</td>
+<td style="text-align: right;">112.74</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>OptimizedCNN</td>
+<td>是</td>
+<td>否</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">75.00%</td>
+<td style="text-align: right;">74.91%</td>
+<td style="text-align: right;">75.08%</td>
+<td style="text-align: right;">0.7481</td>
+<td style="text-align: right;">61,059</td>
+<td style="text-align: right;">91.32</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>OptimizedCNN</td>
+<td>是</td>
+<td>是</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">74.22%</td>
+<td style="text-align: right;">74.17%</td>
+<td style="text-align: right;">74.31%</td>
+<td style="text-align: right;">0.7406</td>
+<td style="text-align: right;">61,059</td>
+<td style="text-align: right;">84.23</td>
+</tr>
+</tbody>
+</table>
+<p>同一份机器可读对比另存为 <a href="../report_assets/tables/model_comparison_20261227-153310.json"><code>report_assets/tables/model_comparison_20261227-153310.json</code></a> 和 <a href="../report_assets/tables/model_comparison_20261227-153310.md"><code>report_assets/tables/model_comparison_20261227-153310.md</code></a>。百分比在总表中保留两位小数，精确浮点值保留在本地正式运行的 <code>record.json</code> 与 <code>test_metrics.json</code>。</p>
+<p>为观察拟合与泛化，补充选中轮次和结束轮次的准确率、验证损失：</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">最佳轮次</th>
+<th style="text-align: right;">选中轮次验证损失</th>
+<th style="text-align: right;">选中轮次训练 Accuracy</th>
+<th style="text-align: right;">选中轮次验证 Accuracy</th>
+<th style="text-align: right;">训练−验证（百分点）</th>
+<th style="text-align: right;">第 10 轮训练 Accuracy</th>
+<th style="text-align: right;">第 10 轮验证 Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.635675</td>
+<td style="text-align: right;">84.33%</td>
+<td style="text-align: right;">80.45%</td>
+<td style="text-align: right;">+3.88</td>
+<td style="text-align: right;">95.26%</td>
+<td style="text-align: right;">77.44%</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.472509</td>
+<td style="text-align: right;">80.08%</td>
+<td style="text-align: right;">84.21%</td>
+<td style="text-align: right;">−4.13</td>
+<td style="text-align: right;">80.08%</td>
+<td style="text-align: right;">84.21%</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.580934</td>
+<td style="text-align: right;">73.21%</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">−4.23</td>
+<td style="text-align: right;">74.95%</td>
+<td style="text-align: right;">67.67%</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.652735</td>
+<td style="text-align: right;">70.21%</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">−7.23</td>
+<td style="text-align: right;">73.79%</td>
+<td style="text-align: right;">71.43%</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.657525</td>
+<td style="text-align: right;">69.92%</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">−7.52</td>
+<td style="text-align: right;">73.89%</td>
+<td style="text-align: right;">70.68%</td>
+</tr>
+</tbody>
+</table>
+<p>训练 Accuracy 是在随机增强后的训练批次上统计，验证集完全确定，因此“训练−验证”只作拟合状态的描述，不是严格的泛化误差估计。五组测试 Accuracy 均比各自验证 Accuracy 低 1.40–3.22 个百分点，符合“验证用于选模、测试独立估计”的预期；验证集与测试集仅差 5 张图，这种差距本身也不大。</p>
+<h3 id="52-训练与验证曲线">5.2 训练与验证曲线<a class="headerlink" href="#52-训练与验证曲线" title="Permanent link">§</a></h3>
+<p>图中左侧为训练/验证损失，右侧为训练/验证准确率；每个点是一个 epoch 的实测值。</p>
+<p><strong>A：无增强 SimpleCNN</strong></p>
+<p><img alt="A组训练与验证曲线" src="../report_assets/figures/A/training_curves.png"></p>
+<p>A 的训练 Accuracy 从 53.97% 持续上升到 95.26%，训练损失不断下降；验证 Accuracy 在第 6 轮达到最高 80.45% 后回落，第 9–10 轮验证损失也上升到约 0.75，而训练损失继续降到约 0.14。这是明显的过拟合信号：模型越来越会拟合训练样本，但泛化没有同步改善，因此按验证集只保留第 6 轮的模型。</p>
+<p><strong>B：SimpleCNN + 数据增强</strong></p>
+<p><img alt="B组训练与验证曲线" src="../report_assets/figures/B/training_curves.png"></p>
+<p>B 的训练和验证损失都总体下降，验证 Accuracy 虽有波动，却从第 1 轮的 62.41% 上升到第 10 轮的 84.21%，选中轮次就是最后一轮。第 10 轮训练 Accuracy 80.08% 甚至低于验证 Accuracy，说明在本轮设置中增强和 Dropout 带来的正则化使训练任务更难，不能简单说模型已经严重过拟合。曲线仍在改善，但 10 轮是预先固定上限，本报告不把“训练更久一定更好”当成已验证结论。</p>
+<p><strong>C：ImprovedCNN + 数据增强</strong></p>
+<p><img alt="C组训练与验证曲线" src="../report_assets/figures/C/training_curves.png"></p>
+<p>C 的损失总体下降较慢，训练 Accuracy 到第 10 轮只有 74.95%。验证 Accuracy 起伏明显，第 9 轮达到最高 77.44%，随后第 10 轮降至 67.67%，验证损失由约 0.58 升至约 0.67。它没有出现 A 那种训练 Accuracy 95% 的过拟合形态，更像是在当前 10 轮、0.001 学习率下优化不足和验证波动并存；因此选中第 9 轮，而不是最后一轮。</p>
+<p><strong>T3-optimized：轻量化 OptimizedCNN + 数据增强</strong></p>
+<p><img alt="T3-optimized训练与验证曲线" src="../report_assets/figures/T3-optimized/training_curves.png"></p>
+<p>optimized 在第 4 轮达到验证最高 77.44%，而后验证 Accuracy 在 65.41%–75.94% 间波动，第 10 轮为 71.43%。验证损失在第 4 轮为 0.652735，后续有更低值但 Accuracy 没有超过 77.44%，仍严格按 Accuracy 选第 4 轮。它的训练 Accuracy 较低（选中轮次 70.21%，结束 73.79%），说明这个更小的网络在前 10 轮内尚未充分拟合；更充分的训练可能是后续方向，但未在本次验证。</p>
+<p><strong>T3-optimized-weighted：逆频率类别加权消融</strong></p>
+<p><img alt="T3-optimized-weighted训练与验证曲线" src="../report_assets/figures/T3-optimized-weighted/training_curves.png"></p>
+<p>加权组同样在第 4 轮达到最高的 77.44%，选中轮次验证损失 0.657525，结束轮次验证 Accuracy 70.68%。曲线的总体形态与不加权 optimized 接近；加入权重没有带来更好的准确率或更稳定的选择。</p>
+<h3 id="53-各类别指标">5.3 各类别指标<a class="headerlink" href="#53-各类别指标" title="Permanent link">§</a></h3>
+<p>表中为测试集各类指标（%）。Precision = 该类预测正确数 ÷ 被预测为该类的样本数；Recall = 该类预测正确数 ÷ 该类真实样本数；F1 为该类 Precision 与 Recall 的调和平均。每类测试支持数固定为角斑病 43、豆锈病 43、健康 42。</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>类别</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>角斑病</td>
+<td style="text-align: right;">78.57%</td>
+<td style="text-align: right;">76.74%</td>
+<td style="text-align: right;">0.7765</td>
+</tr>
+<tr>
+<td>A</td>
+<td>豆锈病</td>
+<td style="text-align: right;">67.92%</td>
+<td style="text-align: right;">83.72%</td>
+<td style="text-align: right;">0.7500</td>
+</tr>
+<tr>
+<td>A</td>
+<td>健康</td>
+<td style="text-align: right;">93.94%</td>
+<td style="text-align: right;">73.81%</td>
+<td style="text-align: right;">0.8267</td>
+</tr>
+<tr>
+<td>B</td>
+<td>角斑病</td>
+<td style="text-align: right;">78.26%</td>
+<td style="text-align: right;">83.72%</td>
+<td style="text-align: right;">0.8090</td>
+</tr>
+<tr>
+<td>B</td>
+<td>豆锈病</td>
+<td style="text-align: right;">82.86%</td>
+<td style="text-align: right;">67.44%</td>
+<td style="text-align: right;">0.7436</td>
+</tr>
+<tr>
+<td>B</td>
+<td>健康</td>
+<td style="text-align: right;">87.23%</td>
+<td style="text-align: right;">97.62%</td>
+<td style="text-align: right;">0.9213</td>
+</tr>
+<tr>
+<td>C</td>
+<td>角斑病</td>
+<td style="text-align: right;">77.27%</td>
+<td style="text-align: right;">79.07%</td>
+<td style="text-align: right;">0.7816</td>
+</tr>
+<tr>
+<td>C</td>
+<td>豆锈病</td>
+<td style="text-align: right;">65.96%</td>
+<td style="text-align: right;">72.09%</td>
+<td style="text-align: right;">0.6889</td>
+</tr>
+<tr>
+<td>C</td>
+<td>健康</td>
+<td style="text-align: right;">83.78%</td>
+<td style="text-align: right;">73.81%</td>
+<td style="text-align: right;">0.7848</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>角斑病</td>
+<td style="text-align: right;">80.49%</td>
+<td style="text-align: right;">76.74%</td>
+<td style="text-align: right;">0.7857</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>豆锈病</td>
+<td style="text-align: right;">69.23%</td>
+<td style="text-align: right;">62.79%</td>
+<td style="text-align: right;">0.6585</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>健康</td>
+<td style="text-align: right;">75.00%</td>
+<td style="text-align: right;">85.71%</td>
+<td style="text-align: right;">0.8000</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>角斑病</td>
+<td style="text-align: right;">80.00%</td>
+<td style="text-align: right;">74.42%</td>
+<td style="text-align: right;">0.7711</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>豆锈病</td>
+<td style="text-align: right;">67.50%</td>
+<td style="text-align: right;">62.79%</td>
+<td style="text-align: right;">0.6506</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>健康</td>
+<td style="text-align: right;">75.00%</td>
+<td style="text-align: right;">85.71%</td>
+<td style="text-align: right;">0.8000</td>
+</tr>
+</tbody>
+</table>
+<p>总表的 Precision、Recall 是每行各类指标的宏平均。例如 B 的宏观 Recall = (0.837209 + 0.674419 + 0.976190) / 3 ≈ 0.829273；Macro-F1 同样为三类 F1 的算术平均。宏平均给每类相同权重，因此 B 即使整体 Accuracy 最高，豆锈病 Recall 只有 67.44% 的短板也没有被健康类的高召回掩盖。</p>
+<h3 id="54-混淆矩阵与主要错分方向">5.4 混淆矩阵与主要错分方向<a class="headerlink" href="#54-混淆矩阵与主要错分方向" title="Permanent link">§</a></h3>
+<p>下表每格按“角斑病 / 豆锈病 / 健康”的预测顺序列出原始计数；图 5-1 至 5-5 为对应的可视化。</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>真实角斑病 → 预测各类</th>
+<th>真实豆锈病 → 预测各类</th>
+<th>真实健康 → 预测各类</th>
+<th style="text-align: right;">对角正确数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>[33, 10, 0]</td>
+<td>[5, 36, 2]</td>
+<td>[4, 7, 31]</td>
+<td style="text-align: right;">100 / 128</td>
+</tr>
+<tr>
+<td>B</td>
+<td>[36, 5, 2]</td>
+<td>[10, 29, 4]</td>
+<td>[0, 1, 41]</td>
+<td style="text-align: right;">106 / 128</td>
+</tr>
+<tr>
+<td>C</td>
+<td>[34, 8, 1]</td>
+<td>[7, 31, 5]</td>
+<td>[3, 8, 31]</td>
+<td style="text-align: right;">96 / 128</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td>[33, 6, 4]</td>
+<td>[8, 27, 8]</td>
+<td>[0, 6, 36]</td>
+<td style="text-align: right;">96 / 128</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td>[32, 7, 4]</td>
+<td>[8, 27, 8]</td>
+<td>[0, 6, 36]</td>
+<td style="text-align: right;">95 / 128</td>
+</tr>
+</tbody>
+</table>
+<p><strong>图 5-1 A 的混淆矩阵</strong></p>
+<p><img alt="A组混淆矩阵" src="../report_assets/figures/A/confusion_matrix.png"></p>
+<p><strong>图 5-2 B 的混淆矩阵</strong></p>
+<p><img alt="B组混淆矩阵" src="../report_assets/figures/B/confusion_matrix.png"></p>
+<p><strong>图 5-3 C 的混淆矩阵</strong></p>
+<p><img alt="C组混淆矩阵" src="../report_assets/figures/C/confusion_matrix.png"></p>
+<p><strong>图 5-4 T3-optimized 的混淆矩阵</strong></p>
+<p><img alt="T3-optimized混淆矩阵" src="../report_assets/figures/T3-optimized/confusion_matrix.png"></p>
+<p><strong>图 5-5 T3-optimized-weighted 的混淆矩阵</strong></p>
+<p><img alt="T3-optimized-weighted混淆矩阵" src="../report_assets/figures/T3-optimized-weighted/confusion_matrix.png"></p>
+<p>逐组观察：</p>
+<ul>
+<li><strong>A</strong>：28 张错分。角斑病被判成豆锈病 10 张，是最大误判方向；健康被判成豆锈病 7 张、豆锈病被判成角斑病 5 张。豆锈病预测数为 53（真实 43），Recall 较高但 Precision 只有 67.92%，表现为“宁可多报锈病”；健康 Recall 只有 73.81%。矩阵没有角斑病→健康错误。</li>
+<li><strong>B</strong>：22 张错分，比 A 少 6 张。健康类 42 张中 41 张正确，Recall 97.62%；角斑病正确 36/43，较 A 多 3 张。豆锈病只有 29/43 正确，14 张漏判（10 张判成角斑病、4 张判成健康），Recall 67.44%，是 B 最弱的类别；同时它把 10 张真实角斑病判成豆锈病。B 的总体提升不是每一类都同向提升，而是健康类与角斑病召回改善大于豆锈病召回的下降。</li>
+<li><strong>C</strong>：32 张错分。角斑病被判成豆锈病 8 张、健康被判成豆锈病 8 张，是最多的两个方向；豆锈病被判成角斑病 7 张。与 B 相比，健康 Recall 由 97.62% 降至 73.81%，是 Accuracy 下降的主要来源之一；豆锈病 Recall 反而由 67.44% 升至 72.09%，但 Precision 只有 65.96%，豆锈病仍是最弱类别（F1 0.6889）。</li>
+<li><strong>T3-optimized</strong>：32 张错分。豆锈病 43 张中有 16 张漏判，8 张判成角斑病、8 张判成健康，Recall 62.79% 为五组中最低；健康类 42 张中 36 张正确，Recall 85.71%，但有 6 张被错判成豆锈病。与 C 的总体 Accuracy 同为 96/128，但错误在类别之间更不均衡，所以 Macro-F1 略低（0.7481 对 0.7518）。</li>
+<li><strong>T3-optimized-weighted</strong>：33 张错分，比不加权多 1 张。与不加权的矩阵逐格比较，唯一变化是第一行：真实角斑病从 <code>[33, 6, 4]</code> 变成 <code>[32, 7, 4]</code>，即 1 张原本正确的角斑病被改判为豆锈病。豆锈病的 27/43 正确、8 张判角斑病、8 张判健康完全不变，健康类也完全不变。因此加权并没有提高表现最弱的豆锈病召回，反而降低了角斑病召回与总体 Accuracy。</li>
+</ul>
+<h3 id="55-正确与错误样本">5.5 正确与错误样本<a class="headerlink" href="#55-正确与错误样本" title="Permanent link">§</a></h3>
+<p><strong>B 组正确样本示例（预测表顺序前 9 张）</strong></p>
+<p><img alt="B组正确样本" src="../report_assets/figures/B/correct_predictions.png"></p>
+<p><strong>B 组错分样本示例（预测表顺序前 9 张）</strong></p>
+<p><img alt="B组错误样本" src="../report_assets/figures/B/wrong_predictions.png"></p>
+<p>成员 4 的拼图函数按预测表原始顺序左右展开，绿色标题为正确、红色标题为错误；不是按置信度排序。B 的正确拼图前 9 张恰好都是角斑病，置信度约 0.72–0.997，显示清晰病斑可被高置信度识别，但它们不代表总体正确样本的类别比例。所有组全部 128 条预测均保存在各自的 <code>predictions.csv</code>，每条含相对路径、真实/预测标签、类别索引与预测类别置信度。</p>
+<p>从 B 的红色错分图可以看到两类典型困难：</p>
+<ol>
+<li>前 9 张错分里有 7 张真实为角斑病。部分叶片只有细小、分散的褐色/紫褐色斑点，外观接近 Early 阶段的锈病；例如 <code>angular_leaf_spot_test.0.jpg</code>（真实角斑病）被判为豆锈病，置信度 0.7609；<code>angular_leaf_spot_test.20.jpg</code> 被判为豆锈病，置信度 0.6414。还有病斑不明显或对比度低、接近健康的图，如 <code>angular_leaf_spot_test.33.jpg</code> 被预测为健康，置信度 0.7820。病斑形态与颜色分布存在重叠，单看一张图并非总能可靠区分。</li>
+<li>错分图最后一行出现两张偏黄的豆锈病叶片被判成角斑病（置信度 0.8590、0.7501）。黄色、强光、阴影、背景土壤和鳞片状小病斑可能使类别信号混杂；这是一项基于样例的定性观察，未做显著性归因实验，不能当作因果结论。9 张示例只是前 9 条错分，不一定包含置信度最高的错误。完整 CSV 中 B 还有 <code>bean_rust_test.28.jpg</code> 以 0.9168 被判为健康、<code>bean_rust_test.36.jpg</code> 以 0.8689 被判为角斑病等高置信度错误，说明 softmax 置信度并非校准良好的正确率保证。</li>
+</ol>
+<p>其余四组的同规格拼图如下（全部为真实本地产物）：</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>正确样本图</th>
+<th>错误样本图</th>
+<th style="text-align: right;">错分数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><a href="../report_assets/figures/A/correct_predictions.png">correct_predictions.png</a></td>
+<td><a href="../report_assets/figures/A/wrong_predictions.png">wrong_predictions.png</a></td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td>B</td>
+<td><a href="../report_assets/figures/B/correct_predictions.png">correct_predictions.png</a></td>
+<td><a href="../report_assets/figures/B/wrong_predictions.png">wrong_predictions.png</a></td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td>C</td>
+<td><a href="../report_assets/figures/C/correct_predictions.png">correct_predictions.png</a></td>
+<td><a href="../report_assets/figures/C/wrong_predictions.png">wrong_predictions.png</a></td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td><a href="../report_assets/figures/T3-optimized/correct_predictions.png">correct_predictions.png</a></td>
+<td><a href="../report_assets/figures/T3-optimized/wrong_predictions.png">wrong_predictions.png</a></td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td><a href="../report_assets/figures/T3-optimized-weighted/correct_predictions.png">correct_predictions.png</a></td>
+<td><a href="../report_assets/figures/T3-optimized-weighted/wrong_predictions.png">wrong_predictions.png</a></td>
+<td style="text-align: right;">33</td>
+</tr>
+</tbody>
+</table>
+<h3 id="56-分项比较与解释">5.6 分项比较与解释<a class="headerlink" href="#56-分项比较与解释" title="Permanent link">§</a></h3>
+<p><strong>A 与 B：增强提升了整体泛化，但类别召回有取舍。</strong> 两组均为相同的 SimpleCNN、2,121,251 个参数、相同优化器、学习率、批大小、种子和 10 轮预算，唯一设计差异是训练时是否使用随机增强。B 的验证 Accuracy 比 A 高 3.76 个百分点，测试 Accuracy 高 4.69 个百分点（106 对 100 张正确），Precision、Recall、Macro-F1 分别高 2.64、4.84、0.0403。A 的训练准确率到 95.26% 而验证回落，B 的训练和验证损失同步下降，说明本实验中增强明显缓解了过拟合迹象。另一方面，B 的豆锈病 Recall 从 83.72% 降到 67.44%，而健康类从 73.81% 升到 97.62%；增强不是对每类均匀增益。一种合理但尚未单独验证的解释是强随机裁剪/颜色扰动会改变小病斑的局部外观；要确认原因需做增强强度或逐项增强消融，本报告不把猜测当作既成事实。</p>
+<p><strong>B 与 C：更深、更小的 ImprovedCNN 没有胜过增强基线。</strong> C 的参数量为 94,083，仅为 B 的约 4.44%（减少 95.56%），但验证 Accuracy 低 6.77 个百分点，测试 Accuracy 低 7.81 个百分点（96 对 106 张正确），Macro-F1 低约 0.0729；C 的训练 <code>training_seconds</code> 为 112.74 s，也高于 B 的 71.55 s。C 训练准确率较低、验证曲线波动大，提示其在该优化设置下容量利用/优化不足，验证损失也没有持续下降。C 相对于 B 同时改变了通道数（32/64/128）、池化方式（GAP）、分类头、BatchNorm 和 Dropout，因此不能把降低归因于“更深不好”或“BatchNorm 不好”等单一因素；也可能与只训练 10 轮、单一种子有关。参数更少不等于训练更快或更准。</p>
+<p><strong>Task 3 的优化目标与实际效果。</strong> 目标是在前两项对比后寻找更轻量的部署候选：以 B/C 的增强和训练预算不变为前提，采用 <code>optimized</code> 结构，把参数从 SimpleCNN 的 2.12 M 压到 61,059。实际结果：</p>
+<ul>
+<li>相对 C：测试 Accuracy 同为 75.00%（均 96/128），验证 Accuracy 同为 77.44%，Macro-F1 0.7481 比 0.7518 低约 0.0037；参数量从 94,083 降到 61,059，减少 35.10%（保留约 64.90%），本机训练时间从 112.74 s 降到 91.32 s，约少 19.0%。也就是说，它以略低的宏平均 F1 换来了与 C 相同的总体准确率，同时模型显著更小、本次实测训练更快。</li>
+<li>相对 B：参数量仅为 B 的 2.88%，但测试 Accuracy 低 7.81 个百分点，Macro-F1 低约 0.0766，训练时间反而比 B 的 71.55 s 多约 19.77 s（27.6%）。参数少不等于比所有基线都快：optimized 有四层卷积/BatchNorm，而 SimpleCNN 的卷积更浅、只是分类头参数巨大；本次没有做部署推理延迟基准，不能声称它在所有场景更快。</li>
+<li>类别加权：在 optimized 基础上只改变 <code>use_class_weights</code>，测试正确数从 96 降到 95，Accuracy 低 0.78 个百分点，Macro-F1 低约 0.0075。变化只在一张角斑病图，原因是训练集近均匀时逆频率权重接近 1，此消融在本次数据上缺乏增益，不能据此推荐对豆锈病加权。</li>
+</ul>
+<h2 id="6-可复现性独立复验与队友记录对照">6. 可复现性、独立复验与队友记录对照<a class="headerlink" href="#6-可复现性独立复验与队友记录对照" title="Permanent link">§</a></h2>
+<h3 id="61-实际复跑与集成自检">6.1 实际复跑与集成自检<a class="headerlink" href="#61-实际复跑与集成自检" title="Permanent link">§</a></h3>
+<p>正式运行命令（仓库根目录）：</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe main.py --experiments A --threads 16
+.\.venv\Scripts\python.exe main.py --experiments B,C,T3-optimized,T3-optimized-weighted
+</code></pre>
+<p>第二条命令的默认线程也是 16；两次实际以 CPU、torch 2.16.0+cpu 完成。正式环境记录：Python 3.11.9、torch 2.16.0+cpu、torchvision 0.29.2+cpu、NumPy 2.4.6、scikit-learn 1.9.1、Matplotlib 3.11.2、Pillow 13.0.0，Windows 单机 CPU 16 线程。第一条命令只运行 A；第二条在同一个新进程中依次运行另外四组，每组重新设定随机种子。全部五组 <code>epochs_run=10</code>、<code>seed=42</code>、<code>cpu_threads=16</code>。</p>
+<ul>
+<li>一 epoch 冒烟曾先用真实数据跑通完整流程（产物为 <code>A-smoke_...</code>，不列入正式表），并修复过汇总打印字段导致进程退出码非零的问题；随后正式的 16 线程运行退出码为 0，五组产物齐全。</li>
+<li>正式自检读取五个目录的 <code>predictions.csv</code>、<code>test_metrics.json</code>、<code>record.json</code>、<code>history.json</code> 和 PNG：每组恰 128 条逐图记录、相对图片路径均存在；从 CSV 重算的混淆矩阵、Accuracy、各类 P/R/F1、宏平均与记录一致；对角和分别为 100、106、96、96、95；重新载入后的验证 Accuracy 与选中轮次完全一致；<code>best_epoch</code> 确为验证 Accuracy 最早达到最大值的轮次；12 类产物均存在非空且四类图像为有效 PNG。自检日志和脚本仅保存在本地 <code>outputs/member5_verify.txt</code>、<code>outputs/member5_verify.py</code>，不作为交付源码；报告引用的图表、预测和对比表副本已整理到 <code>report_assets/</code>。</li>
+<li>24 线程的一次 A 探索及一 epoch 冒烟属于工程验证，不混入五组正式比较。正式 A 的本地原始目录是 <code>outputs/A_20261227-152411</code>，不要与探索目录混淆；报告所用副本在 <code>report_assets/figures/A/</code> 和 <code>report_assets/predictions/A.csv</code>。</li>
+</ul>
+<h3 id="62-与成员-3-公开记录对照">6.2 与成员 3 公开记录对照<a class="headerlink" href="#62-与成员-3-公开记录对照" title="Permanent link">§</a></h3>
+<p>成员 3 的 <a href="https://github.com/foucs4488/plant-disease-cnn/pull/2">PR #2</a> 已合并，提交为 <code>73a32d4</code>；PR 描述公开了 A/B/C 的验证记录，但其本地训练目录没有随 Git 提交。GitHub 上可追溯的这段公开记录可作为队友的另一条训练结果对照；它不是本报告已审计的逐轮原始日志，也不替换本机正式值。成员 5 重跑的验证结果如下：</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>指标</th>
+<th style="text-align: right;">成员 3 PR 文字记录</th>
+<th style="text-align: right;">本机 16 线程实跑</th>
+<th>对照说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>最佳轮次</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>A</td>
+<td>验证 Accuracy</td>
+<td style="text-align: right;">78.95%</td>
+<td style="text-align: right;">80.45%</td>
+<td>本机高约 1.50 个百分点</td>
+</tr>
+<tr>
+<td>A</td>
+<td>选中轮次验证损失</td>
+<td style="text-align: right;">0.6301</td>
+<td style="text-align: right;">0.635675</td>
+<td>接近，不完全相同</td>
+</tr>
+<tr>
+<td>A</td>
+<td>训练秒数</td>
+<td style="text-align: right;">131.0</td>
+<td style="text-align: right;">60.52</td>
+<td>本机约为其 46%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>最佳轮次</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">10</td>
+<td>不同</td>
+</tr>
+<tr>
+<td>B</td>
+<td>验证 Accuracy</td>
+<td style="text-align: right;">81.20%</td>
+<td style="text-align: right;">84.21%</td>
+<td>本机高约 3.01 个百分点</td>
+</tr>
+<tr>
+<td>B</td>
+<td>选中轮次验证损失</td>
+<td style="text-align: right;">0.5175</td>
+<td style="text-align: right;">0.472509</td>
+<td>本机低约 0.0450</td>
+</tr>
+<tr>
+<td>B</td>
+<td>训练秒数</td>
+<td style="text-align: right;">152.5</td>
+<td style="text-align: right;">71.55</td>
+<td>本机约为其 47%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>最佳轮次</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td>一致</td>
+</tr>
+<tr>
+<td>C</td>
+<td>验证 Accuracy</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">77.44%</td>
+<td>一致到显示的两位小数</td>
+</tr>
+<tr>
+<td>C</td>
+<td>选中轮次验证损失</td>
+<td style="text-align: right;">0.5795</td>
+<td style="text-align: right;">0.580934</td>
+<td>接近，不完全相同</td>
+</tr>
+<tr>
+<td>C</td>
+<td>训练秒数</td>
+<td style="text-align: right;">234.4</td>
+<td style="text-align: right;">112.74</td>
+<td>本机约为其 48%</td>
+</tr>
+</tbody>
+</table>
+<p>结论是：<strong>流程、类别顺序、验证选模方式和 C 的验证准确率可以复现，但 A/B 的验证轨迹和三个耗时并非逐项数值一致。</strong> 成员 3 的文字记录与本机使用的 torch 版本都标为 2.16.0+cpu、16 线程，但 CPU 型号、操作系统调度、并行库内核、其他系统负载等未必相同；CPU 浮点归约顺序也可能不同。本机 24 线程的 A 探索确实给出了另一条轨迹，说明线程数足以改变具体数值；但线程数不是唯一可能因素，且没有成员 3 的原始逐轮记录可进一步审计，因此不能声称“完全逐位复现”或编造一致。PR #2 还明确说明：当时成员 5 的 <code>main.run_experiment</code> 尚未接通，成员 3 是直接实例化参考网络并调用自己的训练函数完成联调训练，所以这组值尤其不能被当作对最终 <code>python main.py</code> 的独立验收。报告以本机实际输出作为正式五组值，并把成员 3 的数字标注为队友对照。</p>
+<p>成员 3 的 PR 正文只报告训练与验证，并注明正式测试由成员 4 负责；成员 4 随后公开的独立评估记录见 6.3。成员 2 的 PR #3 正文中曾引用 B 测试 84.38%、C 75.00% 的联调参考值，数值与成员 4 公开复核表中的 B、C 相同，但 PR #3 没附原始产物，且成员 2 不负责测试模块，这段引用只能视作对同期队友联调结果的转述。本机重跑实测为 B 82.81%、C 75.00%。因此参考值既不能当作成员 2 独立复现，也不能当作本报告的已审计原始产物；测试部分的正式依据仍是成员 5 的完整 CSV、矩阵和图像。</p>
+<h3 id="63-成员-4-公开复核记录pr-4-评论">6.3 成员 4 公开复核记录（PR #4 评论）<a class="headerlink" href="#63-成员-4-公开复核记录pr-4-评论" title="Permanent link">§</a></h3>
+<p>成员 4 的 <a href="https://github.com/foucs4488/plant-disease-cnn/pull/4">PR #4</a> 正文最初报告的是真实测试集上的接口与可视化单批自检，并明确说明未重新完整训练；它没有把未训练模型的输出冒充正式结果。<strong>2026-12-30 16:05:59（Asia/Shanghai），成员 4 在 PR #4 发表公开复核评论</strong>（<a href="https://github.com/foucs4488/plant-disease-cnn/pull/4#issuecomment-8214465945">原评论</a>，GitHub 评论 ID <code>8214465945</code>）。评论说明其对象是成员 3 在 <code>feature/train@73a32d4</code> 与 <code>feature/test@eaae82e</code> 联调产出的三组正式结果；成员 4 用 <code>test.py</code> 的 <code>compute_metrics</code> 独立重算三组混淆矩阵，报告 Accuracy、宏平均 Precision/Recall、Macro-F1、逐类指标和错分方向与 <code>sklearn</code> 一致，并核对矩阵总和为 128、对角和除以 128 等于 Accuracy。该评论已在 GitHub 公开归档，可随仓库线索长期追溯。</p>
+<p>成员 4 的原始评估目录 <code>outputs/eval_eaae82e_...</code> 仍未随仓库提交，本机没有其权重、逐图 CSV 或压缩包；本报告的 <code>report_assets/</code> 是成员 5 重跑产物的报告副本，不是成员 4 的原始目录。因此下表把成员 4 的公开评论作为<strong>已归档的队友独立评估记录</strong>保留，不把它当作本报告已审计的原始逐图日志，也不替换本报告正式实测值。</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>成员 4 PR #4 复核：Acc / 宏P / 宏R / Macro-F1</th>
+<th>本机正式实跑：Acc / 宏P / 宏R / Macro-F1</th>
+<th>对照说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>77.34% / 79.44% / 77.28% / 77.50%</td>
+<td>78.12% / 80.15% / 78.09% / 78.44%</td>
+<td>本机测试 Acc 高 0.78 个百分点（100 对 99 张正确）</td>
+</tr>
+<tr>
+<td>B</td>
+<td>84.38% / 84.24% / 84.48% / 84.25%</td>
+<td>82.81% / 82.78% / 82.93% / 82.46%</td>
+<td>本机测试 Acc 低 1.57 个百分点（106 对 108 张正确）</td>
+</tr>
+<tr>
+<td>C</td>
+<td>75.00% / 75.67% / 74.99% / 75.18%</td>
+<td>75.00% / 75.67% / 74.99% / 75.18%</td>
+<td>一致到汇报显示的两位小数</td>
+</tr>
+</tbody>
+</table>
+<p>成员 4 公开评论中的混淆矩阵（行真实、列预测，类别顺序角斑病/豆锈病/健康）为：A <code>[[34,9,0],[5,36,2],[6,7,29]]</code>，B <code>[[35,7,1],[8,32,3],[1,0,41]]</code>，C <code>[[34,8,1],[7,31,5],[3,8,31]]</code>。本机正式矩阵见 5.4：C 的三行计数与成员 4 评论完全相同，A、B 则有个别样本计数不同。两条团队实跑都显示 B 的总体 Accuracy 最高，但具体正确张数、A/B 的领先幅度和部分逐类指标并不完全相同；由于成员 4 的原始逐图预测没有入库，不能把差异强行归因于某一个因素，也不能声称逐项复现了评论中的 A/B 数字。报告以本机完整产物为准，并保留上述差异供团队验收。</p>
+<p>成员 4 评论的“待办”还写明：Task 3 的 OptimizedCNN 复测要等成员 3 训练出 <code>task3_optimized</code> 的最佳模型后，再由成员 4 补测。截至本最终版核对，PR #4 只有这一条评论，未看到成员 4 公开的 Task 3 评估结果或原始产物；本报告的两个 optimized 变体是成员 5 的正式实测，不能记在成员 4 名下，也不冒充队友对 Task 3 的独立复测。</p>
+<h3 id="64-验收状态">6.4 验收状态<a class="headerlink" href="#64-验收状态" title="Permanent link">§</a></h3>
+<ul>
+<li>[x] 一轮真实数据冒烟、全流程串联与故障排查完成；正式五组均实际完成训练、选模、重载验证、测试、指标保存、曲线/矩阵/样本图输出。</li>
+<li>[x] 每组配置独立保存且未覆盖其他组；A/B/C 超参数一致，T3 固定增强并清晰区分两个变体；验证集选模，测试集只用于最后评估。</li>
+<li>[x] 模型对比表逐组列出验证 Accuracy、测试 Accuracy/Precision/Recall/Macro-F1、参数量和训练时间；报告覆盖背景、数据、CNN 原理、设置、结果、A/B 与 B/C 差异、Task 3、曲线、矩阵、错分样本与限制。</li>
+<li>[x] <strong>独立执行代理的干净副本技术复验已完成。</strong> 2026-12-30 在全新克隆、全新虚拟环境真实重跑 A/B/C；每组 9 个结果产物与正式运行逐字节一致，见 6.5 与<a href="../report_assets/reproduction/README.md">复验证据说明</a>。执行代理不是成员 5 主会话，也不是本项目的人类组员。</li>
+<li>[ ] <strong>组员本人的参与确认尚待完成。</strong> 上述自动复验不能代替另一位成员亲自验收或签字，也不能记作成员 4 的原始复测；请组员按证据说明复核并确认，详见 6.5。</li>
+</ul>
+<h3 id="65-最终版独立副本复验报告定稿增补">6.5 最终版独立副本复验（报告定稿增补）<a class="headerlink" href="#65-最终版独立副本复验报告定稿增补" title="Permanent link">§</a></h3>
+<p>初版验收清单中的技术复验在 2026-12-30 补做：独立执行代理从官方 GitHub 重新克隆到另一个本地目录，检出 <code>main</code>（<code>c38c179</code>，PR #5 合并提交），工作树干净；未复用原目录的虚拟环境、包、历史或模型。它在新虚拟环境按 <code>requirements.txt</code> 安装依赖，将原始数据原样复制一份作为输入，没有读取成员 5 旧 <code>outputs/</code> 或旧报告结果，也未改动原仓库。<strong>它是另一次独立执行的自动代理，不是项目的人类组员，因此这份结果供组员复核，不能代替组员本人确认。</strong></p>
+<p>实际命令如下。新克隆根目录 <code>outputs/</code> 下的运行目录依次为 A <code>A_20261230-164957</code>、B <code>B_20261230-165129</code>、C <code>C_20261230-165250</code>。A/B/C 每组完整训练 10 epochs，seed 42、Adam 学习率 0.001、batch size 32、CPU 16 线程，没有减少轮数、改超参数或用测试集选模。运行自 2026-12-30 16:49:48 到 16:54:53（Asia/Shanghai），主流程 304.487 秒，日志退出码 0，未运行 Task 3。</p>
+<pre><code class="language-powershell">.\.venv\Scripts\python.exe main.py --experiments A,B,C --device cpu --threads 16
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">最佳轮次</th>
+<th style="text-align: right;">验证 Accuracy</th>
+<th style="text-align: right;">验证损失</th>
+<th style="text-align: right;">测试 Accuracy</th>
+<th style="text-align: right;">Macro-F1</th>
+<th style="text-align: right;">参数量</th>
+<th style="text-align: right;">独立计时/秒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">80.45%</td>
+<td style="text-align: right;">0.635675</td>
+<td style="text-align: right;">78.12%</td>
+<td style="text-align: right;">0.7844</td>
+<td style="text-align: right;">2,121,251</td>
+<td style="text-align: right;">87.30</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">84.21%</td>
+<td style="text-align: right;">0.472509</td>
+<td style="text-align: right;">82.81%</td>
+<td style="text-align: right;">0.8246</td>
+<td style="text-align: right;">2,121,251</td>
+<td style="text-align: right;">78.46</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">77.44%</td>
+<td style="text-align: right;">0.580934</td>
+<td style="text-align: right;">75.00%</td>
+<td style="text-align: right;">0.7518</td>
+<td style="text-align: right;">94,083</td>
+<td style="text-align: right;">119.00</td>
+</tr>
+</tbody>
+</table>
+<p>独立执行结束后，成员 5 主会话才把新产物与 2026-12-27 正式产物比较。A/B/C 每组以下 9 个文件的 SHA-256 全部相同：<code>best_model.pth</code> 权重、<code>test_metrics.json</code>、全部 128 条 <code>predictions.csv</code>、10 轮 <code>history.csv</code> 与 <code>history.json</code>，以及训练曲线、混淆矩阵、正确样本、错误样本 4 张 PNG。因此最佳轮次、验证与测试指标、混淆矩阵原始计数、参数量、训练轨迹、逐图预测、图像和权重都<strong>逐字节复现</strong>，不只是保留两位小数后相同。精确对照见<a href="../report_assets/reproduction/equivalence_to_formal_run.json">机器可读同哈希清单</a>及<a href="../report_assets/reproduction/README.md">复验归档说明</a>。</p>
+<p>唯一差别是预期中的运行元数据：新运行显式传 <code>--device cpu</code>，<code>config.json</code> 的 <code>device</code> 从原来的 <code>null</code>（自动 CPU）变为 <code>"cpu"</code>；<code>summary.json</code>/<code>record.json</code> 的训练秒数与新时间戳目录路径改变，不涉及任何指标、预测、图像或权重。上表独立计时仅用于复验，正文对照表继续使用原正式运行计时；上表列出核心指标，宏 Precision/Recall 的独立全精度值同样与正式运行精确一致，见证据说明的运行总表。独立运行的权重仍只在新克隆的本机 <code>outputs/</code>；报告附件保存其哈希、完整文本记录与同哈希对照，不重复上传权重。环境细节、数据实际读取数 1,034/133/128、命令退出码、逐组精确指标及证据边界均可在该目录审计。</p>
+<h2 id="7-结论局限与建议">7. 结论、局限与建议<a class="headerlink" href="#7-结论局限与建议" title="Permanent link">§</a></h2>
+<h3 id="71-结论">7.1 结论<a class="headerlink" href="#71-结论" title="Permanent link">§</a></h3>
+<ol>
+<li>当前集成能够用一条命令从真实数据训练、验证、选模、重载、测试并产出可核查的对比表与图像；所有正式数值均来自实际运行。</li>
+<li>在固定 10 轮、seed 42、CPU 16 线程的本次实验中，B（SimpleCNN + 增强）综合最优，验证 Accuracy 84.21%、测试 Accuracy 82.81%、Macro-F1 0.8246；A 的无增强基线存在明显过拟合，测试 Accuracy 78.12%。</li>
+<li>C（ImprovedCNN）参数少但本次表现不及 B（测试 Accuracy 75.00%），且不能把多个同时变化的因素单独归因。B 的主要遗留弱项是豆锈病 Recall 67.44%。</li>
+<li>Task 3 的 optimized 通过 GAP 小分类头和四层窄卷积，把参数量降到 61,059，测试 Accuracy 75.00% 与 C 相同，相对 C 更轻、本机训练更快，但仍落后 B 7.81 个百分点；逆频率加权未改善结果，不建议在本次近均衡数据上采用该加权设置。</li>
+</ol>
+<h3 id="72-局限">7.2 局限<a class="headerlink" href="#72-局限" title="Permanent link">§</a></h3>
+<ul>
+<li>只有单一种子、单次正式运行、固定 10 轮；没有多 seed 均值、标准差或置信区间。1295 张的总数据量较小，测试集仅 128 张，1 张等于 0.78 个百分点，几组之间的小差异可能受初始化和采样波动影响，不能声称统计显著或普遍最优。</li>
+<li>只测 CPU 16 线程，训练时间是单机 wall-clock 的单次记录，受负载影响；没有 GPU 训练或推理延迟/模型体积基准，不能把参数量直接等同于推理速度。C/T3 两组曲线显示最佳轮次较早或验证波动，10 轮预算未必是各架构最佳预算，本报告没有用测试集回头调参。</li>
+<li>B 相对 A 同时只变增强，可较直接地比较增强效果；但 C 和 optimized 的架构变化较多，Task 3 未做学习率、轮数、增强强度或逐模块消融。错分原因（病斑相似、光照、背景等）为结合图像的定性分析，不是显著性检验或因果归因。类别加权只跑了一种逆频率方案和单一种子，结论仅限本次设置。</li>
+<li>成员的原始训练/测试日志未全部随仓库提供；本报告做了公开成员 3 摘要和成员 4 群内文字汇报的对照，未取得成员 4 的原始评估产物。所有正式数值和图表基于本次真实重跑，没有用模拟数据冒充。最终版已由独立自动执行代理在干净副本完成 A/B/C 技术复验（6.5），但该代理不是人类组员，组员本人参与确认仍待完成；依赖清单未固定版本，复验记录的是实际安装的 CPU 环境，不能保证未来任意新版本组合均保持相同结果。</li>
+</ul>
+<h3 id="73-后续建议">7.3 后续建议<a class="headerlink" href="#73-后续建议" title="Permanent link">§</a></h3>
+<p>若以准确率为先，保留 B 为交付默认；若要继续提升，应优先改善豆锈病召回并检查角斑病→豆锈病的混淆，可尝试更强的针对性增强（保留病斑形态的裁剪/亮度约束）、多 seed 与更长训练曲线后再决定。若以部署模型大小为约束，optimized 是比 C 更值得继续调参的起点，但需在更长训练、学习率调度和多 seed 下验证其稳定性，再决定是否替代 B。任何后续调整仍应只用验证集选方案、预留测试集最终报告，并在组员本人复核时再次验证干净副本复现。</p>
+<h2 id="附录可追溯产物索引">附录：可追溯产物索引<a class="headerlink" href="#附录可追溯产物索引" title="Permanent link">§</a></h2>
+<p>为让其他成员克隆仓库后直接阅读完整报告，本报告引用的全部附件已按用途整理到随 Git 提交的 <a href="../report_assets/README.md"><code>report_assets/</code></a>：<code>figures/</code> 存 20 张 PNG，<code>predictions/</code> 存 5 份逐图预测 CSV，<code>tables/</code> 存模型对比 JSON 与 Markdown。资源目录说明、来源映射和完整清单见 <a href="../report_assets/README.md"><code>report_assets/README.md</code></a>。</p>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th>本地原始正式目录（仅本地，未提交）</th>
+<th>训练曲线（仓库内）</th>
+<th>混淆矩阵（仓库内）</th>
+<th>逐图预测（仓库内）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>outputs/A_20261227-152411/</code></td>
+<td><a href="../report_assets/figures/A/training_curves.png">曲线</a></td>
+<td><a href="../report_assets/figures/A/confusion_matrix.png">矩阵</a></td>
+<td><a href="../report_assets/predictions/A.csv">predictions.csv</a></td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>outputs/B_20261227-152542/</code></td>
+<td><a href="../report_assets/figures/B/training_curves.png">曲线</a></td>
+<td><a href="../report_assets/figures/B/confusion_matrix.png">矩阵</a></td>
+<td><a href="../report_assets/predictions/B.csv">predictions.csv</a></td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>outputs/C_20261227-152658/</code></td>
+<td><a href="../report_assets/figures/C/training_curves.png">曲线</a></td>
+<td><a href="../report_assets/figures/C/confusion_matrix.png">矩阵</a></td>
+<td><a href="../report_assets/predictions/C.csv">predictions.csv</a></td>
+</tr>
+<tr>
+<td>T3-optimized</td>
+<td><code>outputs/T3-optimized_20261227-152854/</code></td>
+<td><a href="../report_assets/figures/T3-optimized/training_curves.png">曲线</a></td>
+<td><a href="../report_assets/figures/T3-optimized/confusion_matrix.png">矩阵</a></td>
+<td><a href="../report_assets/predictions/T3-optimized.csv">predictions.csv</a></td>
+</tr>
+<tr>
+<td>T3-optimized-weighted</td>
+<td><code>outputs/T3-optimized-weighted_20261227-153028/</code></td>
+<td><a href="../report_assets/figures/T3-optimized-weighted/training_curves.png">曲线</a></td>
+<td><a href="../report_assets/figures/T3-optimized-weighted/confusion_matrix.png">矩阵</a></td>
+<td><a href="../report_assets/predictions/T3-optimized-weighted.csv">predictions.csv</a></td>
+</tr>
+</tbody>
+</table>
+<p>每个原始正式目录还包含 <code>config.json</code>、<code>history.csv</code>、<code>history.json</code>、<code>summary.json</code>、<code>best_model.pth</code>、<code>test_metrics.json</code>、<code>record.json</code> 以及四张 PNG。其中报告引用的 <code>training_curves.png</code>、<code>confusion_matrix.png</code>、<code>correct_predictions.png</code>、<code>wrong_predictions.png</code> 已按组别复制到 <code>report_assets/figures/&lt;组别&gt;/</code>，清洗后的模型对比副本在 <code>report_assets/tables/</code>；权重、原始数据、逐轮历史、本地诊断 <code>outputs/member5_analysis.txt</code> 和自检 <code>outputs/member5_verify.txt</code> 仍只留在本机，不随仓库发布。</p>
+<blockquote>
+<p>可移植性说明：<code>REPORT.md</code> 与 <code>report_assets/</code> 中的 27 个附件均已纳入 Git，链接是相对仓库根目录的路径；其他成员克隆或下载仓库后无需依赖本机 <code>outputs/</code>、<code>datasets/</code> 或虚拟环境即可查看全部图表与数据附件。<code>outputs/</code> 仍是被忽略的训练再生目录，重新运行 <code>main.py</code> 只会在其中创建新目录，不会覆盖随报告提交的资源。本次没有上传模型权重或原始数据集。</p>
+</blockquote>
+    <footer class="colophon">成员 5 最终交付 · 2026-12-30 · 数据、数值与证据边界以 REPORT.md 为准</footer>
+  </main>
+</body>
+</html>

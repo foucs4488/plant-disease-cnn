@@ -1,6 +1,6 @@
 # 基于 CNN 的植物叶片病害识别
 
-用 PyTorch 将豆类叶片分为角斑病、豆锈病和健康三类。成员 5 已把数据、模型、训练、测试和可视化接口接通：`main.py` 可以完成端到端训练、仅用验证集选模、测试集最终评估和逐图可视化；`experiments.py` 提供 Task 3 的固定配置和对比表工具。实际运行结果与限制见[实验报告](REPORT.md)，报告引用的图表、预测和对比表已收录在[报告资源目录](report_assets/README.md)，克隆仓库后即可离线查看完整报告。
+用 PyTorch 将豆类叶片分为角斑病、豆锈病和健康三类。成员 5 已把数据、模型、训练、测试和可视化接口接通：`main.py` 可以完成端到端训练、仅用验证集选模、测试集最终评估和逐图可视化；`experiments.py` 提供 Task 3 的固定配置和对比表工具。实际运行结果、独立复验与限制见[最终实验报告](REPORT.md)，报告引用的图表、预测和对比表已收录在[报告资源目录](report_assets/README.md)，克隆仓库后即可离线查看完整报告。五人的分工、分支、提交和公开验收依据另见[成员分工与交付索引](TEAM_CONTRIBUTIONS.md)。
 
 ## 运行入口（成员 5 集成）
 
@@ -20,7 +20,7 @@ python -m venv .venv
 
 可使用 `--experiments A,B,C` 只跑指定组，`--device cpu` 明确设备，`--threads 16` 设置 CPU 线程，`--output-dir` 指定新的输出根目录；完整选项见 `python main.py --help`。默认 `--device` 为自动（有可用 CUDA 则用 GPU，否则 CPU），默认 `--threads 16`（对齐成员 3 报告的对照口径；线程数会改变 CPU 浮点归约顺序，24 线程的试跑得到过不同轨迹），默认沿用 `Config` 的 `batch_size=32, learning_rate=1e-3, seed=42, epochs=10`。正式对比时不要只对某一组改轮次、种子或数据划分。
 
-每次实验创建全新的 `outputs/<组别>_<时间戳>/`，绝不覆盖已有目录。目录中保留：`config.json`、`history.json`/`history.csv`、`summary.json`、`best_model.pth`（验证集选中轮次）、`predictions.csv`、`test_metrics.json`、`record.json`、`training_curves.png`、`confusion_matrix.png`、`correct_predictions.png`、`wrong_predictions.png`。逐图预测记录全部 128 条样本。CLI 还在 `outputs/model_comparison_<时间戳>*.md/.json` 写新建的对比表与记录；`outputs/` 是重新训练时再生的目录，已被忽略，不随源码提交整个目录、权重、数据或虚拟环境。为让报告可独立阅读，`REPORT.md` 实际引用的 20 张 PNG、5 份 CSV、1 份 JSON 和 1 份 Markdown 已单独复制并提交到 `report_assets/`，来源和清单见[报告资源说明](report_assets/README.md)。
+每次实验创建全新的 `outputs/<组别>_<时间戳>/`，绝不覆盖已有目录。目录中保留：`config.json`、`history.json`/`history.csv`、`summary.json`、`best_model.pth`（验证集选中轮次）、`predictions.csv`、`test_metrics.json`、`record.json`、`training_curves.png`、`confusion_matrix.png`、`correct_predictions.png`、`wrong_predictions.png`。逐图预测记录全部 128 条样本。CLI 还在 `outputs/model_comparison_<时间戳>*.md/.json` 写新建的对比表与记录；`outputs/` 是重新训练时再生的目录，已被忽略，不随源码提交整个目录、权重、数据或虚拟环境。为让报告可独立阅读，初版报告引用的 20 张 PNG、5 份 CSV、1 份 JSON 和 1 份 Markdown 已单独复制并提交到 `report_assets/`；最终版另增 `report_assets/reproduction/` 保存独立复验的机器可读记录和来源说明。来源和清单见[报告资源说明](report_assets/README.md)。
 
 训练和选模不读取测试集；`best_model.pth` 保存后会被重新载入模型并复验验证集准确率，通过后才调用成员 4 的 `evaluate_test`。Task 3 在运行前固定为轻量化 `optimized` + 与 B 相同的默认增强，并另跑一组只切换逆频率类别加权的消融；不按测试集结果挑模型。程序化汇总可这样使用：
 
@@ -35,7 +35,7 @@ rows = summarize_results(comparison_json)
 print(format_markdown_table(rows))
 ```
 
-当前实测环境、命令、结果及尚未完成的独立复现见报告；贡献与问题归因以各成员交付为准。成员 5 没有修改其他成员负责的源码，也没有直接向 `main` 提交或推送。集成与报告附件提交在 `feature/integration`，通过 Pull Request 请求组员复核合入 `main`；独立复现仍待另一位成员完成。
+当前实测环境、命令、结果、独立复验与证据边界见[最终报告](REPORT.md)。PR #5（集成与报告附件）及 PR #1–#4 均已合入 `main`；成员 5 的最终文档修订仍只提交在自己的 `feature/integration` 分支，通过 Pull Request 请组员复核，没有直接向 `main` 提交或推送。成员 5 没有改写其他成员负责的模块源码，贡献与问题归因以各成员交付为准。
 
 ## 开工前先确认成员和分支
 
@@ -127,9 +127,9 @@ python -m pip install -r requirements.txt
 
 负责 `main.py`、`README.md` 和最终报告，按需使用 `experiments.py`。串联设备与种子设置、数据加载、模型构建、训练、测试和绘图。交付运行说明、模型对比表和完整报告。
 
-- [ ] 先用一轮训练验证完整流程，再交给成员 3 正式训练。A、B、C 配置和输出分别保存，切换实验不会覆盖已有结果。
-- [ ] 请另一位成员从干净的仓库副本按说明安装依赖、放置数据并运行 `python main.py`，确认可复现 Task 1 和 Task 2 的流程，记录环境、命令和结果。
-- [ ] 对比表逐组列出验证准确率、测试四项指标、参数量和训练时间，与成员 3、4 的原始记录逐项核对。报告覆盖下方提交清单，分别解释 A 与 B、B 与 C 的差异，并汇总 Task 3 的结论。
+- [x] 先用一轮训练验证完整流程，再交给成员 3 正式训练。A、B、C 配置和输出分别保存，切换实验不会覆盖已有结果。成员 5 的一轮真实数据冒烟和随后的五组正式运行均已完成，详见[最终报告](REPORT.md)。
+- [ ] **组员本人的参与确认仍待完成；独立的自动代理技术复验已完成。** 独立执行代理于 2026-12-30 从官方仓库新克隆，在新虚拟环境按说明安装、复制原始数据并运行 `python main.py --experiments A,B,C --device cpu --threads 16`；A/B/C 的 9 类产物与正式运行逐字节一致，环境、命令、结果和原始记录已归档在[独立复验说明](report_assets/reproduction/README.md)，并汇总于[最终报告](REPORT.md)第 6.5 节。该自动代理不是本项目的人类成员，因此不能代替另一位组员本人确认或签字。
+- [x] 对比表逐组列出验证准确率、测试四项指标、参数量和训练时间，与成员 3、4 的公开记录逐项核对。报告覆盖下方提交清单，分别解释 A 与 B、B 与 C 的差异，并汇总 Task 3 的结论。成员 3 的 PR #2 公开训练记录及成员 4 的 PR #4 公开复核评论已与本次正式实跑对照；未公开的原始目录不能审计，数值差异和证据边界据实保留，详见[最终报告](REPORT.md)第 6 节。
 
 ### 交接顺序
 

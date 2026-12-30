@@ -1,0 +1,9 @@
+{
+  "experiment": "A",
+  "best_epoch": 6,
+  "epochs_run": 10,
+  "val_accuracy": 0.8045112781954887,
+  "val_loss": 0.6356753648671889,
+  "parameters": 2121251,
+  "training_seconds": 87.30357059999369
+}
