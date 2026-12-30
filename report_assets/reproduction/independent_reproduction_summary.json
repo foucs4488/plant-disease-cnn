@@ -1,0 +1,584 @@
+{
+  "reproduction_type": "independent_clean_clone_rerun",
+  "summary_generated_at": "2026-12-30T08:56:17.358079+00:00",
+  "repository": {
+    "path": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro",
+    "remote_origin": "https://github.com/foucs4488/plant-disease-cnn.git",
+    "git_commit": "c38c179d1eed7a4d194aca44f0aff57d6de6e04c",
+    "origin_main_commit": "c38c179d1eed7a4d194aca44f0aff57d6de6e04c",
+    "branch": "main",
+    "git_log_subject": "Merge pull request #5 from foucs4488/feature/integration",
+    "git_status": "",
+    "git_status_short_branch": "## main...origin/main",
+    "worktree_clean": true,
+    "tracked_files_modified": [],
+    "note": "No source files were edited. outputs/, .venv/, and datasets/beans/ are ignored by the cloned repository's .gitignore."
+  },
+  "git_commit": "c38c179d1eed7a4d194aca44f0aff57d6de6e04c",
+  "branch": "main",
+  "git_status": "",
+  "git_status_short_branch": "## main...origin/main",
+  "worktree_clean": true,
+  "python_version": "3.11.9",
+  "python_version_full": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "torch_version": "2.16.0+cpu",
+  "torchvision_version": "0.29.2+cpu",
+  "torch_cuda_build_version": null,
+  "torch_cuda_available": false,
+  "cpu_threads": 16,
+  "logical_processors": 32,
+  "dependencies": {
+    "numpy": "2.4.6",
+    "matplotlib": "3.11.2",
+    "scikit-learn": "1.9.1",
+    "Pillow": "13.0.0",
+    "pip_check_exit_code": 0,
+    "installed_packages_path": "outputs/installed_packages.txt",
+    "installed_packages_sha256": "874a63ebbbf6a1eb4880012210ef460b1dfd2466672797178425826b16c694b3",
+    "requirements_unpinned": true,
+    "venv_path": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro/.venv",
+    "venv_fresh": true
+  },
+  "commands": [
+    {
+      "purpose": "clone official GitHub repository (network proxy disabled)",
+      "command": "git -c http.proxy= -c https.proxy= clone https://github.com/foucs4488/plant-disease-cnn.git C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro",
+      "exit_code": 0
+    },
+    {
+      "purpose": "checkout merged integration commit, then local main at the identical commit",
+      "command": "git -C C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro checkout c38c179d1eed7a4d194aca44f0aff57d6de6e04c && git -C C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro checkout main",
+      "exit_code": 0
+    },
+    {
+      "purpose": "create fresh virtual environment",
+      "command": "python -m venv C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\.venv",
+      "exit_code": 0
+    },
+    {
+      "purpose": "copy only the original Beans dataset",
+      "command": "Copy-Item -LiteralPath C:\\Users\\lz\\Desktop\\plant-disease-cnn\\datasets\\beans -Destination C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\datasets\\beans -Recurse",
+      "exit_code": 0
+    },
+    {
+      "purpose": "install PyTorch CPU wheels",
+      "command": "C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\.venv\\Scripts\\python.exe -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch torchvision",
+      "exit_code": 0
+    },
+    {
+      "purpose": "install remaining requirements without changing source or requirements",
+      "command": "C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\.venv\\Scripts\\python.exe -m pip install --no-cache-dir -r C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\requirements.txt",
+      "exit_code": 0
+    },
+    {
+      "purpose": "verify installed package consistency",
+      "command": "C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\.venv\\Scripts\\python.exe -m pip check",
+      "exit_code": 0
+    },
+    {
+      "purpose": "independent A/B/C run (10 epochs each, real CPU, 16 threads)",
+      "cwd": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro",
+      "command": "C:\\Users\\lz\\Desktop\\plant-disease-cnn-independent-repro\\.venv\\Scripts\\python.exe main.py --experiments A,B,C --device cpu --threads 16",
+      "exit_code": 0
+    }
+  ],
+  "run_started": "2026-12-30T16:49:48.7884779+08:00",
+  "run_finished": "2026-12-30T16:54:53.2803483+08:00",
+  "elapsed_seconds": 304.487,
+  "log_path": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro/outputs/independent_repro_run.log",
+  "log_path_relative": "outputs/independent_repro_run.log",
+  "log_sha256": "1805938f2cfd29cffd05d39f9b770fab1cfaedb8e8d96486f74bf6616e38c695",
+  "log_exit_code": 0,
+  "run_meta_path": "outputs/independent_repro_run_meta.json",
+  "dataset": {
+    "copied_from": "C:\\Users\\lz\\Desktop\\plant-disease-cnn\\datasets\\beans",
+    "copy_scope": "datasets/beans only; copied verbatim before training",
+    "splits": {
+      "train": {
+        "jpeg_images": 1034,
+        "class_counts": {
+          "angular_leaf_spot": 345,
+          "bean_rust": 348,
+          "healthy": 342
+        },
+        "non_image_files": [
+          "train/healthy/healthy_train.120tore"
+        ],
+        "non_image_note": "Original stray file copied unchanged; torchvision ImageFolder filters on image extension, so 1034 images are loaded."
+      },
+      "val": {
+        "jpeg_images": 133,
+        "class_counts": {
+          "angular_leaf_spot": 44,
+          "bean_rust": 45,
+          "healthy": 44
+        },
+        "non_image_files": []
+      },
+      "test": {
+        "jpeg_images": 128,
+        "class_counts": {
+          "angular_leaf_spot": 43,
+          "bean_rust": 43,
+          "healthy": 42
+        },
+        "non_image_files": []
+      }
+    },
+    "total_images": 1295
+  },
+  "comparison_json_path": "outputs/model_comparison_20261230-165452.json",
+  "comparison_json_sha256": "f00743e0c8700fe19c0bff5a0c5d81a677e2bbc9774a59c98c2b6a14e8c4b326",
+  "comparison_markdown_path": "outputs/model_comparison_20261230-165452.md",
+  "comparison_markdown_sha256": "ad586dc083fa8d8edb4305c3931623f65b2e5a7f73d667755e8371cd931dd84a",
+  "results": {
+    "A": {
+      "experiment": "A",
+      "model_name": "simple",
+      "augmentation": false,
+      "use_class_weights": false,
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "seed": 42,
+      "epochs_configured": 10,
+      "epochs_run": 10,
+      "best_epoch": 6,
+      "best_val_accuracy": 0.8045112781954887,
+      "val_accuracy": 0.8045112781954887,
+      "val_loss": 0.6356753648671889,
+      "training_seconds": 87.30357059999369,
+      "parameters": 2121251,
+      "test_accuracy": 0.78125,
+      "macro_precision": 0.8014511693756976,
+      "precision": 0.8014511693756976,
+      "macro_recall": 0.7809154669619787,
+      "recall": 0.7809154669619787,
+      "macro_f1": 0.7843790849673202,
+      "confusion_matrix": [
+        [
+          33,
+          10,
+          0
+        ],
+        [
+          5,
+          36,
+          2
+        ],
+        [
+          4,
+          7,
+          31
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "angular_leaf_spot",
+        "bean_rust",
+        "healthy"
+      ],
+      "num_test_samples": 128,
+      "per_class": [
+        {
+          "class": "angular_leaf_spot",
+          "index": 0,
+          "true_count": 43,
+          "pred_count": 42,
+          "precision": 0.7857142857142857,
+          "recall": 0.7674418604651163,
+          "f1": 0.7764705882352941
+        },
+        {
+          "class": "bean_rust",
+          "index": 1,
+          "true_count": 43,
+          "pred_count": 53,
+          "precision": 0.6792452830188679,
+          "recall": 0.8372093023255814,
+          "f1": 0.7499999999999999
+        },
+        {
+          "class": "healthy",
+          "index": 2,
+          "true_count": 42,
+          "pred_count": 33,
+          "precision": 0.9393939393939394,
+          "recall": 0.7380952380952381,
+          "f1": 0.8266666666666667
+        }
+      ],
+      "most_confused_pairs": [
+        {
+          "true_label": "angular_leaf_spot",
+          "pred_label": "bean_rust",
+          "count": 10
+        },
+        {
+          "true_label": "healthy",
+          "pred_label": "bean_rust",
+          "count": 7
+        },
+        {
+          "true_label": "bean_rust",
+          "pred_label": "angular_leaf_spot",
+          "count": 5
+        },
+        {
+          "true_label": "healthy",
+          "pred_label": "angular_leaf_spot",
+          "count": 4
+        },
+        {
+          "true_label": "bean_rust",
+          "pred_label": "healthy",
+          "count": 2
+        }
+      ],
+      "reload_val_accuracy": 0.8045112781954887,
+      "device": "cpu",
+      "cpu_threads": 16,
+      "torch_version": "2.16.0+cpu",
+      "exact_run_dir": "outputs/A_20261230-164957",
+      "run_dir": "outputs/A_20261230-164957",
+      "run_dir_absolute": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro/outputs/A_20261230-164957",
+      "record_path": "outputs/A_20261230-164957/record.json",
+      "record_sha256": "dbb553ce59c2de4a42672660ebaee5cf4cc7f581d6c2ba8c64eff05e3ace53a2",
+      "test_metrics_path": "outputs/A_20261230-164957/test_metrics.json",
+      "test_metrics_sha256": "85f0b04cc6c4b7c54e51c7ccfac6d1df13f7d3b660b0bc8e3497b921db21658c",
+      "history_path": "outputs/A_20261230-164957/history.json",
+      "history_sha256": "157c79524a5e00e2ec7632c9f826e38249e4dce25e3a53dc38fcfc6bab639ca9",
+      "summary_path": "outputs/A_20261230-164957/summary.json",
+      "summary_sha256": "9245f44343f6f026ab5f25cc5e2f0eee2be321cd2a6f55947293d9f11c537a0d",
+      "predictions_path": "outputs/A_20261230-164957/predictions.csv",
+      "predictions_sha256": "964bbbc7a72d55e2173dd6ac0f4422574e492d68da4aef2ff11e0aa7ab1c0fff",
+      "model_path": "outputs/A_20261230-164957/best_model.pth",
+      "model_sha256": "6f41fa02b9ebd5c339b338529de6bc6e1e99b3589a494f525c8e7ca94accd947",
+      "consistency_checks": {
+        "comparison_record_matches_run_record": true,
+        "record_test_accuracy_matches_test_metrics": true,
+        "record_precision_matches_test_metrics": true,
+        "record_recall_matches_test_metrics": true,
+        "record_macro_f1_matches_test_metrics": true,
+        "record_confusion_matrix_matches_test_metrics": true,
+        "record_per_class_matches_test_metrics": true,
+        "summary_best_epoch_matches_record": true,
+        "summary_val_accuracy_matches_record": true,
+        "summary_epochs_run_matches_record": true,
+        "summary_parameters_matches_record": true,
+        "history_length_matches_epochs_run": true,
+        "reloaded_val_accuracy_matches_record": true,
+        "configured_epochs_is_10": true,
+        "seed_is_42": true,
+        "learning_rate_is_0.001": true,
+        "batch_size_is_32": true,
+        "device_is_cpu": true,
+        "cpu_threads_is_16": true,
+        "torch_version_matches_runtime": true,
+        "model_artifact_exists": true,
+        "predictions_artifact_exists": true
+      }
+    },
+    "B": {
+      "experiment": "B",
+      "model_name": "simple",
+      "augmentation": true,
+      "use_class_weights": false,
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "seed": 42,
+      "epochs_configured": 10,
+      "epochs_run": 10,
+      "best_epoch": 10,
+      "best_val_accuracy": 0.8421052631578947,
+      "val_accuracy": 0.8421052631578947,
+      "val_loss": 0.47250889297714804,
+      "training_seconds": 78.46215810001013,
+      "parameters": 2121251,
+      "test_accuracy": 0.828125,
+      "macro_precision": 0.8278401832518392,
+      "precision": 0.8278401832518392,
+      "macro_recall": 0.8292727943890735,
+      "recall": 0.8292727943890735,
+      "macro_f1": 0.8246422740804763,
+      "confusion_matrix": [
+        [
+          36,
+          5,
+          2
+        ],
+        [
+          10,
+          29,
+          4
+        ],
+        [
+          0,
+          1,
+          41
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "angular_leaf_spot",
+        "bean_rust",
+        "healthy"
+      ],
+      "num_test_samples": 128,
+      "per_class": [
+        {
+          "class": "angular_leaf_spot",
+          "index": 0,
+          "true_count": 43,
+          "pred_count": 46,
+          "precision": 0.782608695652174,
+          "recall": 0.8372093023255814,
+          "f1": 0.8089887640449438
+        },
+        {
+          "class": "bean_rust",
+          "index": 1,
+          "true_count": 43,
+          "pred_count": 35,
+          "precision": 0.8285714285714286,
+          "recall": 0.6744186046511628,
+          "f1": 0.7435897435897435
+        },
+        {
+          "class": "healthy",
+          "index": 2,
+          "true_count": 42,
+          "pred_count": 47,
+          "precision": 0.8723404255319149,
+          "recall": 0.9761904761904762,
+          "f1": 0.9213483146067415
+        }
+      ],
+      "most_confused_pairs": [
+        {
+          "true_label": "bean_rust",
+          "pred_label": "angular_leaf_spot",
+          "count": 10
+        },
+        {
+          "true_label": "angular_leaf_spot",
+          "pred_label": "bean_rust",
+          "count": 5
+        },
+        {
+          "true_label": "bean_rust",
+          "pred_label": "healthy",
+          "count": 4
+        },
+        {
+          "true_label": "angular_leaf_spot",
+          "pred_label": "healthy",
+          "count": 2
+        },
+        {
+          "true_label": "healthy",
+          "pred_label": "bean_rust",
+          "count": 1
+        }
+      ],
+      "reload_val_accuracy": 0.8421052631578947,
+      "device": "cpu",
+      "cpu_threads": 16,
+      "torch_version": "2.16.0+cpu",
+      "exact_run_dir": "outputs/B_20261230-165129",
+      "run_dir": "outputs/B_20261230-165129",
+      "run_dir_absolute": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro/outputs/B_20261230-165129",
+      "record_path": "outputs/B_20261230-165129/record.json",
+      "record_sha256": "e31c9ad025c070c81cbc894f851090b2a937be192090fc11f3a0dba4e228153c",
+      "test_metrics_path": "outputs/B_20261230-165129/test_metrics.json",
+      "test_metrics_sha256": "3a370623646de77b157068ca7a8e7fea0d225651b846da99613bcdd328843d80",
+      "history_path": "outputs/B_20261230-165129/history.json",
+      "history_sha256": "d42d92c5ccd0ed4225c8792507ecd2234703422a100c5ae92ab03b8939ed9b51",
+      "summary_path": "outputs/B_20261230-165129/summary.json",
+      "summary_sha256": "bb61706dd231e08292c12e950e7e12660b3433a9df24b0c4b29eff32f385df93",
+      "predictions_path": "outputs/B_20261230-165129/predictions.csv",
+      "predictions_sha256": "68d33ed8755c553b7a569ba43ef0968e7ceda8ec7dcba7ff8a71a65789c40047",
+      "model_path": "outputs/B_20261230-165129/best_model.pth",
+      "model_sha256": "c04cbd4900f5f2c53257eabb755eb470f1d012e6f3205cbb8cdd06faf79aea1b",
+      "consistency_checks": {
+        "comparison_record_matches_run_record": true,
+        "record_test_accuracy_matches_test_metrics": true,
+        "record_precision_matches_test_metrics": true,
+        "record_recall_matches_test_metrics": true,
+        "record_macro_f1_matches_test_metrics": true,
+        "record_confusion_matrix_matches_test_metrics": true,
+        "record_per_class_matches_test_metrics": true,
+        "summary_best_epoch_matches_record": true,
+        "summary_val_accuracy_matches_record": true,
+        "summary_epochs_run_matches_record": true,
+        "summary_parameters_matches_record": true,
+        "history_length_matches_epochs_run": true,
+        "reloaded_val_accuracy_matches_record": true,
+        "configured_epochs_is_10": true,
+        "seed_is_42": true,
+        "learning_rate_is_0.001": true,
+        "batch_size_is_32": true,
+        "device_is_cpu": true,
+        "cpu_threads_is_16": true,
+        "torch_version_matches_runtime": true,
+        "model_artifact_exists": true,
+        "predictions_artifact_exists": true
+      }
+    },
+    "C": {
+      "experiment": "C",
+      "model_name": "improved",
+      "augmentation": true,
+      "use_class_weights": false,
+      "learning_rate": 0.001,
+      "batch_size": 32,
+      "seed": 42,
+      "epochs_configured": 10,
+      "epochs_run": 10,
+      "best_epoch": 9,
+      "best_val_accuracy": 0.7744360902255639,
+      "val_accuracy": 0.7744360902255639,
+      "val_loss": 0.5809341801288432,
+      "training_seconds": 119.00072420001379,
+      "parameters": 94083,
+      "test_accuracy": 0.75,
+      "macro_precision": 0.7567131928834057,
+      "precision": 0.7567131928834057,
+      "macro_recall": 0.7499077150239941,
+      "recall": 0.7499077150239941,
+      "macro_f1": 0.7517694036244887,
+      "confusion_matrix": [
+        [
+          34,
+          8,
+          1
+        ],
+        [
+          7,
+          31,
+          5
+        ],
+        [
+          3,
+          8,
+          31
+        ]
+      ],
+      "confusion_matrix_labels": [
+        "angular_leaf_spot",
+        "bean_rust",
+        "healthy"
+      ],
+      "num_test_samples": 128,
+      "per_class": [
+        {
+          "class": "angular_leaf_spot",
+          "index": 0,
+          "true_count": 43,
+          "pred_count": 44,
+          "precision": 0.7727272727272727,
+          "recall": 0.7906976744186046,
+          "f1": 0.7816091954022988
+        },
+        {
+          "class": "bean_rust",
+          "index": 1,
+          "true_count": 43,
+          "pred_count": 47,
+          "precision": 0.6595744680851063,
+          "recall": 0.7209302325581395,
+          "f1": 0.6888888888888888
+        },
+        {
+          "class": "healthy",
+          "index": 2,
+          "true_count": 42,
+          "pred_count": 37,
+          "precision": 0.8378378378378378,
+          "recall": 0.7380952380952381,
+          "f1": 0.7848101265822786
+        }
+      ],
+      "most_confused_pairs": [
+        {
+          "true_label": "angular_leaf_spot",
+          "pred_label": "bean_rust",
+          "count": 8
+        },
+        {
+          "true_label": "healthy",
+          "pred_label": "bean_rust",
+          "count": 8
+        },
+        {
+          "true_label": "bean_rust",
+          "pred_label": "angular_leaf_spot",
+          "count": 7
+        },
+        {
+          "true_label": "bean_rust",
+          "pred_label": "healthy",
+          "count": 5
+        },
+        {
+          "true_label": "healthy",
+          "pred_label": "angular_leaf_spot",
+          "count": 3
+        },
+        {
+          "true_label": "angular_leaf_spot",
+          "pred_label": "healthy",
+          "count": 1
+        }
+      ],
+      "reload_val_accuracy": 0.7744360902255639,
+      "device": "cpu",
+      "cpu_threads": 16,
+      "torch_version": "2.16.0+cpu",
+      "exact_run_dir": "outputs/C_20261230-165250",
+      "run_dir": "outputs/C_20261230-165250",
+      "run_dir_absolute": "C:/Users/lz/Desktop/plant-disease-cnn-independent-repro/outputs/C_20261230-165250",
+      "record_path": "outputs/C_20261230-165250/record.json",
+      "record_sha256": "cf38cc93daefe4ca10824fb4aed8b4fc8c5e27e9aefbe005db61bb2016274b93",
+      "test_metrics_path": "outputs/C_20261230-165250/test_metrics.json",
+      "test_metrics_sha256": "c745edd18593dc17ff6c797fa36fbd43b6dc1148ea42a7e3acc3f5c3d7c674ec",
+      "history_path": "outputs/C_20261230-165250/history.json",
+      "history_sha256": "aa7fa40bc2d6d9b3616a465de265db9ca6e763491d012f57eea4cb09583d0227",
+      "summary_path": "outputs/C_20261230-165250/summary.json",
+      "summary_sha256": "6586d512d09e553a4163f8b64e3e6e90a9d0aaef9c6c4df49c5911109aab6318",
+      "predictions_path": "outputs/C_20261230-165250/predictions.csv",
+      "predictions_sha256": "13541609939059c0b97ac0dbaa613c3ab64c5d12695ac7952459453769f73a0e",
+      "model_path": "outputs/C_20261230-165250/best_model.pth",
+      "model_sha256": "09faeca543190cb5c431f1eb23de2b69067d8bfb0996f2def0cd8488f11e8b23",
+      "consistency_checks": {
+        "comparison_record_matches_run_record": true,
+        "record_test_accuracy_matches_test_metrics": true,
+        "record_precision_matches_test_metrics": true,
+        "record_recall_matches_test_metrics": true,
+        "record_macro_f1_matches_test_metrics": true,
+        "record_confusion_matrix_matches_test_metrics": true,
+        "record_per_class_matches_test_metrics": true,
+        "summary_best_epoch_matches_record": true,
+        "summary_val_accuracy_matches_record": true,
+        "summary_epochs_run_matches_record": true,
+        "summary_parameters_matches_record": true,
+        "history_length_matches_epochs_run": true,
+        "reloaded_val_accuracy_matches_record": true,
+        "configured_epochs_is_10": true,
+        "seed_is_42": true,
+        "learning_rate_is_0.001": true,
+        "batch_size_is_32": true,
+        "device_is_cpu": true,
+        "cpu_threads_is_16": true,
+        "torch_version_matches_runtime": true,
+        "model_artifact_exists": true,
+        "predictions_artifact_exists": true
+      }
+    }
+  },
+  "all_consistency_checks_passed": true,
+  "issues_and_notes": [
+    "requirements.txt 未固定版本；全新 venv 使用 Python 3.11.9，从 PyTorch CPU index 安装当时可用的 torch 2.16.0+cpu 与 torchvision 0.29.2+cpu，其余依赖按未固定 requirements 安装，未修改源码。",
+    "git clone 使用 -c http.proxy= -c https.proxy= 直连官方 GitHub；pip 下载直连成功，无需代理。未复用原仓库 .venv 或 site-packages。",
+    "PyTorch 轮子下载与解压约耗时 4 分钟，pip 日志曾停留在 Installing collected packages；进程仍在写入文件，最终 torch/torchvision/其余依赖安装均 exit 0，pip check exit 0。",
+    "原始 datasets/beans/train/healthy 含一个非图像文件 healthy_train.120tore；按原样复制，torchvision ImageFolder 过滤后训练图像为 1034 张，val 133 张、test 128 张。",
+    "所有训练与测试均在本干净克隆中真实 CPU 运行，未减少 epochs，未修改超参数或源码，未运行 T3，未提交或推送 Git。"
+  ]
+}

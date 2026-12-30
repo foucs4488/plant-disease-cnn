@@ -1,0 +1,207 @@
+{
+  "manifest_version": 1,
+  "generated_at": "2026-12-30T16:57:28+08:00",
+  "scope": [
+    "A",
+    "B",
+    "C"
+  ],
+  "formal_run": {
+    "local_original_directories": {
+      "A": "outputs/A_20261227-152411",
+      "B": "outputs/B_20261227-152542",
+      "C": "outputs/C_20261227-152658"
+    },
+    "note": "Formal 16-thread CPU runs whose report copies are already archived under report_assets/figures and report_assets/predictions."
+  },
+  "independent_run": {
+    "repository_commit": "c38c179d1eed7a4d194aca44f0aff57d6de6e04c",
+    "archived_text_runs": {
+      "A": "runs/A",
+      "B": "runs/B",
+      "C": "runs/C"
+    },
+    "raw_run_directories_in_clean_clone": {
+      "A": "outputs/A_20261230-164957",
+      "B": "outputs/B_20261230-165129",
+      "C": "outputs/C_20261230-165250"
+    }
+  },
+  "comparison_rule": "The comparison was computed by the member 5 main session after the independent executor had finished and had not read the original outputs. Textual metrics/history/predictions were compared exactly; JSON numbers were compared without rounding; binary artifacts were compared by SHA-256. No independent artifact was edited to force a match.",
+  "groups": {
+    "A": {
+      "formal_run_dir": "outputs/A_20261227-152411",
+      "independent_raw_run_dir": "outputs/A_20261230-164957",
+      "archived_independent_text_run": "runs/A",
+      "byte_identical": {
+        "best_model.pth": true,
+        "test_metrics.json": true,
+        "predictions.csv": true,
+        "history.csv": true,
+        "history.json": true,
+        "confusion_matrix.png": true,
+        "training_curves.png": true,
+        "correct_predictions.png": true,
+        "wrong_predictions.png": true
+      },
+      "all_compared_artifacts_identical": true,
+      "summary_exact_values": {
+        "best_epoch": 6,
+        "epochs_run": 10,
+        "val_accuracy": 0.8045112781954887,
+        "val_loss": 0.6356753648671889,
+        "parameters": 2121251
+      },
+      "test_accuracy": 0.78125,
+      "confusion_matrix": [
+        [
+          33,
+          10,
+          0
+        ],
+        [
+          5,
+          36,
+          2
+        ],
+        [
+          4,
+          7,
+          31
+        ]
+      ],
+      "nonidentical_expected_run_specific_content": {
+        "config.json": {
+          "device": {
+            "formal": null,
+            "independent": "cpu"
+          }
+        },
+        "summary.json": [
+          "training_seconds"
+        ],
+        "record.json": [
+          "training_seconds",
+          "artifact paths and run directory with the new timestamp",
+          "notes embedding the new artifact paths"
+        ]
+      }
+    },
+    "B": {
+      "formal_run_dir": "outputs/B_20261227-152542",
+      "independent_raw_run_dir": "outputs/B_20261230-165129",
+      "archived_independent_text_run": "runs/B",
+      "byte_identical": {
+        "best_model.pth": true,
+        "test_metrics.json": true,
+        "predictions.csv": true,
+        "history.csv": true,
+        "history.json": true,
+        "confusion_matrix.png": true,
+        "training_curves.png": true,
+        "correct_predictions.png": true,
+        "wrong_predictions.png": true
+      },
+      "all_compared_artifacts_identical": true,
+      "summary_exact_values": {
+        "best_epoch": 10,
+        "epochs_run": 10,
+        "val_accuracy": 0.8421052631578947,
+        "val_loss": 0.47250889297714804,
+        "parameters": 2121251
+      },
+      "test_accuracy": 0.828125,
+      "confusion_matrix": [
+        [
+          36,
+          5,
+          2
+        ],
+        [
+          10,
+          29,
+          4
+        ],
+        [
+          0,
+          1,
+          41
+        ]
+      ],
+      "nonidentical_expected_run_specific_content": {
+        "config.json": {
+          "device": {
+            "formal": null,
+            "independent": "cpu"
+          }
+        },
+        "summary.json": [
+          "training_seconds"
+        ],
+        "record.json": [
+          "training_seconds",
+          "artifact paths and run directory with the new timestamp",
+          "notes embedding the new artifact paths"
+        ]
+      }
+    },
+    "C": {
+      "formal_run_dir": "outputs/C_20261227-152658",
+      "independent_raw_run_dir": "outputs/C_20261230-165250",
+      "archived_independent_text_run": "runs/C",
+      "byte_identical": {
+        "best_model.pth": true,
+        "test_metrics.json": true,
+        "predictions.csv": true,
+        "history.csv": true,
+        "history.json": true,
+        "confusion_matrix.png": true,
+        "training_curves.png": true,
+        "correct_predictions.png": true,
+        "wrong_predictions.png": true
+      },
+      "all_compared_artifacts_identical": true,
+      "summary_exact_values": {
+        "best_epoch": 9,
+        "epochs_run": 10,
+        "val_accuracy": 0.7744360902255639,
+        "val_loss": 0.5809341801288432,
+        "parameters": 94083
+      },
+      "test_accuracy": 0.75,
+      "confusion_matrix": [
+        [
+          34,
+          8,
+          1
+        ],
+        [
+          7,
+          31,
+          5
+        ],
+        [
+          3,
+          8,
+          31
+        ]
+      ],
+      "nonidentical_expected_run_specific_content": {
+        "config.json": {
+          "device": {
+            "formal": null,
+            "independent": "cpu"
+          }
+        },
+        "summary.json": [
+          "training_seconds"
+        ],
+        "record.json": [
+          "training_seconds",
+          "artifact paths and run directory with the new timestamp",
+          "notes embedding the new artifact paths"
+        ]
+      }
+    }
+  }
+}

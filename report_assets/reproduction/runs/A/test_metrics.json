@@ -1,0 +1,92 @@
+{
+  "experiment": "A",
+  "metrics": {
+    "num_samples": 128,
+    "accuracy": 0.78125,
+    "precision": 0.8014511693756976,
+    "recall": 0.7809154669619787,
+    "macro_f1": 0.7843790849673202,
+    "confusion_matrix": [
+      [
+        33,
+        10,
+        0
+      ],
+      [
+        5,
+        36,
+        2
+      ],
+      [
+        4,
+        7,
+        31
+      ]
+    ],
+    "per_class": [
+      {
+        "class": "angular_leaf_spot",
+        "index": 0,
+        "true_count": 43,
+        "pred_count": 42,
+        "precision": 0.7857142857142857,
+        "recall": 0.7674418604651163,
+        "f1": 0.7764705882352941
+      },
+      {
+        "class": "bean_rust",
+        "index": 1,
+        "true_count": 43,
+        "pred_count": 53,
+        "precision": 0.6792452830188679,
+        "recall": 0.8372093023255814,
+        "f1": 0.7499999999999999
+      },
+      {
+        "class": "healthy",
+        "index": 2,
+        "true_count": 42,
+        "pred_count": 33,
+        "precision": 0.9393939393939394,
+        "recall": 0.7380952380952381,
+        "f1": 0.8266666666666667
+      }
+    ]
+  },
+  "most_confused_pairs": [
+    {
+      "true_label": "angular_leaf_spot",
+      "pred_label": "bean_rust",
+      "count": 10
+    },
+    {
+      "true_label": "healthy",
+      "pred_label": "bean_rust",
+      "count": 7
+    },
+    {
+      "true_label": "bean_rust",
+      "pred_label": "angular_leaf_spot",
+      "count": 5
+    },
+    {
+      "true_label": "healthy",
+      "pred_label": "angular_leaf_spot",
+      "count": 4
+    },
+    {
+      "true_label": "bean_rust",
+      "pred_label": "healthy",
+      "count": 2
+    }
+  ],
+  "reload_check": {
+    "val_accuracy": 0.8045112781954887,
+    "recorded_val_accuracy": 0.8045112781954887,
+    "parameters": 2121251,
+    "best_epoch": 6
+  },
+  "device": "cpu",
+  "cpu_threads": 16,
+  "torch_version": "2.16.0+cpu"
+}

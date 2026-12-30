@@ -1,0 +1,16 @@
+[开始] A: model=simple, augmentation=False, epochs=10, params shared=32/0.001/42
+[完成] A: val_acc=80.4511%, test_acc=78.1250%, macro_f1=0.7844, parameters=2,121,251, train_s=87.30, dir=outputs/A_20261230-164957
+[开始] B: model=simple, augmentation=True, epochs=10, params shared=32/0.001/42
+[完成] B: val_acc=84.2105%, test_acc=82.8125%, macro_f1=0.8246, parameters=2,121,251, train_s=78.46, dir=outputs/B_20261230-165129
+[开始] C: model=improved, augmentation=True, epochs=10, params shared=32/0.001/42
+[完成] C: val_acc=77.4436%, test_acc=75.0000%, macro_f1=0.7518, parameters=94,083, train_s=119.00, dir=outputs/C_20261230-165250
+
+模型对比表（本次实际运行）
+| 组别 | 模型 | 数据增强 | 类别加权 | 最佳轮次 | 验证 Accuracy | 测试 Accuracy | Precision | Recall | Macro-F1 | 参数量 | 训练时间 (s) |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | simple | 否 | 否 | 6 | 80.45% | 78.12% | 80.15% | 78.09% | 0.7844 | 2,121,251 | 87.30 |
+| B | simple | 是 | 否 | 10 | 84.21% | 82.81% | 82.78% | 82.93% | 0.8246 | 2,121,251 | 78.46 |
+| C | improved | 是 | 否 | 9 | 77.44% | 75.00% | 75.67% | 74.99% | 0.7518 | 94,083 | 119.00 |
+
+对比表：outputs\model_comparison_20261230-165452.md
+完整记录：outputs\model_comparison_20261230-165452.json

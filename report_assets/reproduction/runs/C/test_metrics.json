@@ -1,0 +1,97 @@
+{
+  "experiment": "C",
+  "metrics": {
+    "num_samples": 128,
+    "accuracy": 0.75,
+    "precision": 0.7567131928834057,
+    "recall": 0.7499077150239941,
+    "macro_f1": 0.7517694036244887,
+    "confusion_matrix": [
+      [
+        34,
+        8,
+        1
+      ],
+      [
+        7,
+        31,
+        5
+      ],
+      [
+        3,
+        8,
+        31
+      ]
+    ],
+    "per_class": [
+      {
+        "class": "angular_leaf_spot",
+        "index": 0,
+        "true_count": 43,
+        "pred_count": 44,
+        "precision": 0.7727272727272727,
+        "recall": 0.7906976744186046,
+        "f1": 0.7816091954022988
+      },
+      {
+        "class": "bean_rust",
+        "index": 1,
+        "true_count": 43,
+        "pred_count": 47,
+        "precision": 0.6595744680851063,
+        "recall": 0.7209302325581395,
+        "f1": 0.6888888888888888
+      },
+      {
+        "class": "healthy",
+        "index": 2,
+        "true_count": 42,
+        "pred_count": 37,
+        "precision": 0.8378378378378378,
+        "recall": 0.7380952380952381,
+        "f1": 0.7848101265822786
+      }
+    ]
+  },
+  "most_confused_pairs": [
+    {
+      "true_label": "angular_leaf_spot",
+      "pred_label": "bean_rust",
+      "count": 8
+    },
+    {
+      "true_label": "healthy",
+      "pred_label": "bean_rust",
+      "count": 8
+    },
+    {
+      "true_label": "bean_rust",
+      "pred_label": "angular_leaf_spot",
+      "count": 7
+    },
+    {
+      "true_label": "bean_rust",
+      "pred_label": "healthy",
+      "count": 5
+    },
+    {
+      "true_label": "healthy",
+      "pred_label": "angular_leaf_spot",
+      "count": 3
+    },
+    {
+      "true_label": "angular_leaf_spot",
+      "pred_label": "healthy",
+      "count": 1
+    }
+  ],
+  "reload_check": {
+    "val_accuracy": 0.7744360902255639,
+    "recorded_val_accuracy": 0.7744360902255639,
+    "parameters": 94083,
+    "best_epoch": 9
+  },
+  "device": "cpu",
+  "cpu_threads": 16,
+  "torch_version": "2.16.0+cpu"
+}
