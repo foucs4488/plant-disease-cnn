@@ -35,7 +35,7 @@ rows = summarize_results(comparison_json)
 print(format_markdown_table(rows))
 ```
 
-当前实测环境、命令、结果、独立复验与证据边界见[最终报告](REPORT.md)。PR #5（集成与报告附件）及 PR #1–#4 均已合入 `main`；成员 5 的最终文档修订仍只提交在自己的 `feature/integration` 分支，通过 Pull Request 请组员复核，没有直接向 `main` 提交或推送。成员 5 没有改写其他成员负责的模块源码，贡献与问题归因以各成员交付为准。
+当前实测环境、命令、结果、独立复验与证据边界见[最终报告](REPORT.md)。PR #1–#5（各成员原始成果）及 [PR #6](https://github.com/foucs4488/plant-disease-cnn/pull/6)（报告定稿、独立副本复验证据与排版）均已合入 `main`；PR #6 经用户在本会话明确授权后合并，记录的是成员 5 的最终文档与交付资源修订。成员 5 没有改写其他成员负责的模块源码，贡献与问题归因以各成员交付为准。
 
 ## 开工前先确认成员和分支
 

@@ -10,9 +10,9 @@
 | 成员 2 · 模型 | `models/` | `feature/model` | 模型工厂、SimpleCNN / ImprovedCNN 说明、Task 3 的轻量化 OptimizedCNN | [PR #3](https://github.com/foucs4488/plant-disease-cnn/pull/3)，提交 `47b4b41`，合并提交 `35f0e61`；已合并 |
 | 成员 3 · 训练 | `config.py`、`train.py` | `feature/train` | 损失与优化器、逐轮训练/验证、按验证集选模与产物保存；A/B/C 联调训练记录 | [PR #2](https://github.com/foucs4488/plant-disease-cnn/pull/2)，提交 `73a32d4`，合并提交 `ac9c974`；已合并 |
 | 成员 4 · 评估 | `test.py`、`visualize.py` | `feature/test` | 测试指标、128 条逐图预测、混淆矩阵、曲线与错分样本可视化；公开复核记录 | [PR #4](https://github.com/foucs4488/plant-disease-cnn/pull/4)，提交 `eaae82e`，合并提交 `f3b0e62`；已合并 |
-| 成员 5 · 集成 | `main.py`、`experiments.py`、`README.md`、报告及报告资源、最终交付文档与源码包 | `feature/integration` | 接通端到端流程、五组正式重跑、对比分析与报告、附件归档、最终排版和打包 | [PR #5](https://github.com/foucs4488/plant-disease-cnn/pull/5)，提交 `6d876cf`（前有集成提交 `2be199c`），合并提交 `c38c179`；已合并 |
+| 成员 5 · 集成 | `main.py`、`experiments.py`、`README.md`、报告及报告资源、最终交付文档与源码包 | `feature/integration` | 接通端到端流程、五组正式重跑、对比分析与报告、附件归档、最终排版和打包 | [PR #5](https://github.com/foucs4488/plant-disease-cnn/pull/5)，提交 `6d876cf`（前有集成提交 `2be199c`），合并提交 `c38c179`；已合并。最终交付 [PR #6](https://github.com/foucs4488/plant-disease-cnn/pull/6)，已合入 `main` |
 
-截至核对时，`main` 为 `c38c179d1eed7a4d194aca44f0aff57d6de6e04c`，五条成员分支的原始成果均已通过 PR 合入。成员 5 最终版文档与资源修订仍只在自己的 `feature/integration` 分支维护，不能直接提交到 `main`。
+截至 PR #6 合并前，`main` 为 `c38c179d1eed7a4d194aca44f0aff57d6de6e04c`，五条成员分支的原始成果均已通过 PR 合入。成员 5 最终版文档与资源修订由 PR #6 合入 `main`（经用户在本会话明确授权），没有改写其他成员负责的源码。
 
 ## 2. 各成员实际交付与验收依据
 
@@ -51,12 +51,12 @@
 - `6d876cf`（PR #5）把报告实际引用的 27 个附件整理入 `report_assets/` 并修复相对引用；成员 5 在最终版继续更新过时验收状态、补入队友公开记录、整理本分工索引，并真实执行 A/B/C 的独立干净副本复验。
 - 最终版新增 [`report_assets/reproduction/`](report_assets/reproduction/README.md)：保存独立执行代理的原始环境/命令/日志、三组精确指标及纯文本产物、与正式产物的逐字节同哈希清单和 SHA-256 清单。A/B/C 每组 9 个结果产物（含权重、历史、预测与图）完全一致；该代理不是人类组员，组员本人确认仍单独标注。
 - 最终版新增 [`final_report/`](final_report/README.md)：`build_report.py` 从 `REPORT.md` 生成带封面/目录/打印分页的 HTML；24 页 PDF、最终源码压缩包和校验和在仓库外 `plant-disease-cnn-final-delivery/` 统一交付，不把构建缓存、数据、权重或虚拟环境打入源码包。
-- PR #5 已由组员于 2026-12-30 合并到 `main`；成员 5 未直接向 `main` 推送。上述最终版修订只提交到 `feature/integration`，并由成员 5 发起新的最终交付 PR 请组员复核，不自行合并。
+- PR #5 已由组员于 2026-12-30 合并到 `main`；成员 5 未直接向 `main` 推送。上述最终版修订提交到 `feature/integration` 并通过最终交付 PR #6 合并；该次合并经用户在本会话明确授权，仍保留提交与 PR 记录供复核。
 
 ## 3. 验收证据在哪里看
 
 1. [`REPORT.md`](REPORT.md)：完整实验设计、五组结果、曲线与矩阵、错分分析、可复现性边界和最终验收状态；直接由 Markdown 查看。
 2. [`report_assets/README.md`](report_assets/README.md)：报告静态附件的来源、清单和完整性核验。
 3. [`report_assets/tables/model_comparison_20261227-153310.md`](report_assets/tables/model_comparison_20261227-153310.md)：成员 5 正式五组的机器可读结果所对应的对比表。
-4. GitHub 的 PR #1–#5：各成员的原始提交、说明和成员 4 的公开复核评论；成员 5 本轮最终交付另发起新 PR（GitHub 上的编号为 #6）。PR 可以在公开仓库中查看；本交付不把联网页面当作离线阅读的依赖。
+4. GitHub 的 PR #1–#6：各成员的原始提交、说明和成员 4 的公开复核评论；成员 5 本轮最终交付由 [PR #6](https://github.com/foucs4488/plant-disease-cnn/pull/6) 记录。PR 可以在公开仓库中查看；本交付不把联网页面当作离线阅读的依赖。
 5. [`final_report/plant_disease_cnn_final_report.html`](final_report/plant_disease_cnn_final_report.html)：由 `REPORT.md` 直接生成的最终排版浏览器版；打印校验后的 24 页 PDF、最终源码压缩包及 SHA-256 存放于仓库外 `plant-disease-cnn-final-delivery/`，不把 PDF/ZIP 二进制混入源码提交。
